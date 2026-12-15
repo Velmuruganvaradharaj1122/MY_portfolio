@@ -45,12 +45,12 @@ const Contact = () => {
               <span className="text-gradient">CONNECT.</span>
             </h2>
             <p className="text-xl md:text-2xl text-[var(--text-secondary)] font-medium max-w-sm">
-              I am currently open to new opportunities and collaborations.
+              Connect with me to discuss software engineering and technology.
             </p>
           </div>
 
           <div className="space-y-0">
-            <InfoLine label="Email" value="velmuruganvaradharaj@gmail.com" href="mailto:[EMAIL_ADDRESS]" icon={Mail} />
+            <InfoLine label="Email" value="velmuruganvaradharaj@gmail.com" href="mailto:velmuruganvaradharaj@gmail.com" icon={Mail} />
             <InfoLine label="LinkedIn" value="velmuruganv11" href="https://www.linkedin.com/in/velmuruganv11/" icon={Linkedin} />
             <InfoLine label="Phone" value="+91 70927 43351" href="tel:+917092743351" icon={Phone} />
             <InfoLine label="Location" value="Coimbatore, IN" icon={MapPin} />
@@ -60,12 +60,16 @@ const Contact = () => {
         {/* Right Side: Minimalist Form */}
         <div className="lg:col-span-7">
           <div className="bg-gray-50 rounded-[64px] p-8 md:p-16 border border-gray-100">
-            <form className="space-y-12">
+            <form className="space-y-12" onSubmit={(event) => {
+event.preventDefault();
+const data = new FormData(event.currentTarget);
+window.location.href = "mailto:velmuruganvaradharaj@gmail.com?subject=" + encodeURIComponent("Portfolio inquiry from " + data.get("name")) + "&body=" + encodeURIComponent(data.get("message") + "\nReply to: " + data.get("email"));
+}}> 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                 <div className="space-y-4">
                   <label className="text-[10px] font-black uppercase tracking-[0.3em] text-black">Your Name</label>
                   <input
-                    type="text"
+                    type="text" name="name" required
                     placeholder="your-name"
                     className="w-full bg-transparent border-b-2 border-gray-200 py-4 font-bold text-xl focus:border-[var(--accent-primary)] outline-none transition-colors placeholder:text-gray-300"
                   />
@@ -73,7 +77,7 @@ const Contact = () => {
                 <div className="space-y-4">
                   <label className="text-[10px] font-black uppercase tracking-[0.3em] text-black">Your Email</label>
                   <input
-                    type="email"
+                    type="email" name="email" required
                     placeholder="your-mail-id"
                     className="w-full bg-transparent border-b-2 border-gray-200 py-4 font-bold text-xl focus:border-[var(--accent-primary)] outline-none transition-colors placeholder:text-gray-500"
                   />
@@ -82,14 +86,14 @@ const Contact = () => {
               <div className="space-y-4">
                 <label className="text-[10px] font-black uppercase tracking-[0.3em] text-black">Tell me ABOUT ME  your project</label>
                 <textarea
-                  rows="4"
+                  rows="4" name="message" required
                   placeholder="I'd love to discuss..."
                   className="w-full bg-transparent border-b-2 border-gray-200 py-4 font-bold text-xl focus:border-[var(--accent-primary)] outline-none transition-colors placeholder:text-gray-300 resize-none"
                 ></textarea>
               </div>
 
               <button className="px-12 py-6 bg-[var(--text-primary)] text-white rounded-full font-black text-lg uppercase tracking-widest hover:bg-[var(--accent-primary)] hover:scale-105 transition-all flex items-center gap-4 group">
-                Send Inquiry
+                Open email draft
                 <Send className="w-5 h-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
               </button>
             </form>
