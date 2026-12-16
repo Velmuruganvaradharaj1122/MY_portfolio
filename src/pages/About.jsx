@@ -1,6 +1,6 @@
 // src/pages/ABOUT ME .jsx
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import { GraduationCap, Award, Users, Code, Sparkles, ExternalLink, FileText, X } from "lucide-react";
 import profileImg from "../assets/p1.png";
 
@@ -26,8 +26,6 @@ import pdfHtmlCssJs from "../assets/certificates/Coursera(HTML,CSS,JS).pdf";
 import pdfMySql from "../assets/certificates/MySql for beginers.pdf";
 import pdfObjectDetection from "../assets/certificates/Obeject Dection web application.pdf";
 import pdfSql from "../assets/certificates/SQL certificate.pdf";
-import pdfUdemy1 from "../assets/certificates/UC-155633c7-2718-4347-9d1b-5021c2d41ac6.pdf";
-import pdfUdemy2 from "../assets/certificates/UC-92afccf4-94f8-427f-8ed3-fc5e066baf42.pdf";
 import pdfJs from "../assets/certificates/js Practicals crash course.pdf";
 import pdfUiux from "../assets/certificates/ui&ux with figma.pdf";
 
@@ -82,7 +80,7 @@ const About = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-20">
         {/* Profile Image - Sticky-like on desktop */}
-        <motion.div
+        <Motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
@@ -103,10 +101,10 @@ const About = () => {
             </div>
 
           </div>
-        </motion.div>
+        </Motion.div>
 
         {/* Content */}
-        <motion.div
+        <Motion.div
           initial={{ opacity: 0, x: 30 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
@@ -171,7 +169,7 @@ const About = () => {
               ))}
             </div>
           </div>
-        </motion.div>
+        </Motion.div>
       </div>
 
       {/* Certificates Modal */}
@@ -195,7 +193,7 @@ const About = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {certificates.map((cert, idx) => (
-                <motion.div
+                <Motion.div
                   key={idx}
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -232,7 +230,7 @@ const About = () => {
                       </a>
                     )}
                   </div>
-                </motion.div>
+                </Motion.div>
               ))}
             </div>
           </div>

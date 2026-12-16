@@ -1,6 +1,5 @@
 // src/pages/Contact.jsx
 import React from "react";
-import { motion } from "framer-motion";
 import { Mail, Phone, Github, Linkedin, Send, MapPin, ExternalLink } from "lucide-react";
 
 const InfoLine = ({ label, value, href, icon: Icon }) => (
