@@ -1,5 +1,5 @@
 // src/App.jsx
-import React, { useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Routes, Route, Outlet, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Header from "./components/Header";
@@ -9,19 +9,40 @@ import Projects from "./pages/Projects";
 import Contact from "./pages/Contact";
 import Footer from "./components/Footer";
 import Certificates from "./pages/Certificates";
-import SceneCanvas from "./three/SceneCanvas";
+import { MotionConfig } from "framer-motion";
+import { homeSEO, certificatesSEO, updatePageSEO } from "./seo";
+
+const SceneCanvas = lazy(() => import("./three/SceneCanvas"));
 import {
   clearPointerActive,
   setPointerNDC,
   setRoutePath,
   setInspectMode,
   setScrollProgress,
+  useInspectMode,
 } from "./three/sceneStore";
 
 const Layout = () => {
   const [rootEl, setRootEl] = useState(null);
+  const [loadScene, setLoadScene] = useState(false);
+  const [inspectMode] = useInspectMode();
   const location = useLocation();
   const previousPath = useRef(location.pathname);
+
+  useEffect(() => {
+    let idleId;
+    const timer = window.setTimeout(() => {
+      if (window.requestIdleCallback) {
+        idleId = window.requestIdleCallback(() => setLoadScene(true), { timeout: 2000 });
+      } else {
+        setLoadScene(true);
+      }
+    }, 1000);
+    return () => {
+      window.clearTimeout(timer);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+    };
+  }, []);
 
   useEffect(() => {
     if (previousPath.current !== location.pathname) {
@@ -30,6 +51,7 @@ const Layout = () => {
       previousPath.current = location.pathname;
     }
     setRoutePath(location.pathname);
+    updatePageSEO(location.pathname.startsWith("/certificates") ? certificatesSEO : homeSEO);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -63,13 +85,16 @@ const Layout = () => {
       ref={setRootEl}
       className="relative min-h-screen overflow-x-clip bg-[var(--bg-primary)] text-[var(--text-primary)] font-sans selection:bg-[var(--accent-primary)] selection:text-white"
     >
-      <SceneCanvas eventSource={rootEl} />
+      {loadScene && <Suspense fallback={null}><SceneCanvas eventSource={rootEl} /></Suspense>}
       <div className="noise"></div>
-      <Navbar />
-      <main className="relative z-10">
+      <div inert={inspectMode}>
+        <a className="skip-link" href="#main-content">Skip to main content</a>
+        <Navbar />
+      </div>
+      <main id="main-content" tabIndex={-1} inert={inspectMode} className="relative z-10">
         <Outlet />
       </main>
-      <div className="relative z-10">
+      <div inert={inspectMode} className="relative z-10">
         <Footer />
       </div>
     </div>
@@ -88,12 +113,14 @@ const HomeSections = () => (
 
 function App() {
   return (
+    <MotionConfig reducedMotion="user">
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<HomeSections />} />
         <Route path="/certificates" element={<Certificates />} />
       </Route>
     </Routes>
+    </MotionConfig>
   );
 }
 

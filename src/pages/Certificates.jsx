@@ -26,14 +26,17 @@ const Certificates = () => {
                 <img
                   src={cert.image}
                   alt={cert.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-contain"
                 />
               </div>
-              <h3 className="text-xl font-semibold text-[var(--text-primary)]">{cert.title}</h3>
+              <h2 className="text-xl font-semibold text-[var(--text-primary)]">{cert.title}</h2>
               <p className="text-[var(--text-muted)] text-sm mt-1">{cert.provider}</p>
               <div className="mt-4 flex flex-wrap gap-3">
                 <a
                   href={cert.file || cert.image}
+                  aria-label={`View ${cert.title}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-white px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 transition-colors"
@@ -42,6 +45,7 @@ const Certificates = () => {
                 </a>
                 <a
                   href={cert.file || cert.image}
+                  aria-label={`Download ${cert.title}`}
                   download
                   className="text-white px-4 py-2 rounded-lg bg-gray-800 border border-gray-700 hover:border-gray-500"
                 >
@@ -53,7 +57,7 @@ const Certificates = () => {
         </div>
 
         <div className="text-center mt-10">
-          <Link to="/" className="text-blue-400 hover:underline">← Back to Home</Link>
+          <Link to="/" className="text-[var(--accent-primary)] underline underline-offset-4">← Back to Home</Link>
         </div>
       </div>
     </section>

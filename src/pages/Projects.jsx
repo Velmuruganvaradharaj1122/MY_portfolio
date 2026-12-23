@@ -25,10 +25,11 @@ const ProjectCard = ({ project, index }) => {
           src={project.image}
           alt={project.name}
           loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover transition-all duration-700 group-hover:scale-105"
         />
         {/* Project Number */}
-        <div className="absolute top-8 left-8 text-6xl font-black text-white/40 select-none group-hover:text-[var(--accent-secondary)] transition-colors duration-700">
+        <div aria-hidden="true" className="absolute top-8 left-8 text-6xl font-black text-white/40 select-none group-hover:text-[var(--accent-secondary)] transition-colors duration-700">
           0{index + 1}
         </div>
 

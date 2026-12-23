@@ -80,7 +80,7 @@ const Contact = () => {
                 <div className="space-y-2">
                   <label htmlFor="contact-name" className="text-[10px] font-black uppercase tracking-[0.22em] text-[var(--text-primary)]">Your Name</label>
                   <input
-                    id="contact-name" name="name" required type="text"
+                    id="contact-name" name="name" required type="text" autoComplete="name"
                     placeholder="your-name"
                     className="w-full bg-transparent border-b-2 border-[var(--border)] py-2.5 font-semibold text-sm md:text-base text-[var(--text-primary)] focus:border-[var(--accent-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)]"
                   />
@@ -88,7 +88,7 @@ const Contact = () => {
                 <div className="space-y-2">
                   <label htmlFor="contact-email" className="text-[10px] font-black uppercase tracking-[0.22em] text-[var(--text-primary)]">Your Email</label>
                   <input
-                    id="contact-email" name="email" required type="email"
+                    id="contact-email" name="email" required type="email" autoComplete="email"
                     placeholder="your-mail-id"
                     className="w-full bg-transparent border-b-2 border-[var(--border)] py-2.5 font-semibold text-sm md:text-base text-[var(--text-primary)] focus:border-[var(--accent-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)]"
                   />
@@ -103,7 +103,7 @@ const Contact = () => {
                 ></textarea>
               </div>
 
-              <button type="submit" className="px-8 py-4 bg-[var(--text-primary)] text-[var(--bg-primary)] rounded-full font-black text-xs md:text-sm uppercase tracking-widest hover:bg-[var(--accent-primary)] hover:text-white hover:scale-105 transition-all flex items-center gap-3 group">
+              <button type="submit" className="px-8 py-4 bg-[var(--text-primary)] text-[var(--bg-primary)] rounded-full font-black text-xs md:text-sm uppercase tracking-widest hover:bg-[var(--accent-primary)] hover:text-[var(--accent-on-solid)] hover:scale-105 transition-all flex items-center gap-3 group">
                 Open email draft
                 <Send className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
               </button>

@@ -72,6 +72,14 @@ export default function SceneCanvas({ eventSource }) {
 
       const onKeyDown = (e) => {
         if (e.key === "Escape") setInspectMode(false);
+        if (e.key !== "Tab") return;
+        const buttons = [...exitBtnRef.current?.closest("[role=dialog]")?.querySelectorAll("button") || []];
+        const first = buttons[0];
+        const last = buttons.at(-1);
+        if ((e.shiftKey && document.activeElement === first) || (!e.shiftKey && document.activeElement === last)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first)?.focus();
+        }
       };
       window.addEventListener("keydown", onKeyDown);
 
@@ -114,7 +122,7 @@ export default function SceneCanvas({ eventSource }) {
       >
         <Canvas
           frameloop={contextLost ? "never" : reducedMotion ? "demand" : "always"}
-          dpr={[1, 2]}
+          dpr={window.matchMedia("(pointer: coarse)").matches ? [1, 1.25] : [1, 1.75]}
           camera={{ position: [0, 0, 7], fov: 42, near: 0.1, far: 50 }}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
           eventSource={eventSource || undefined}
@@ -146,7 +154,8 @@ export default function SceneCanvas({ eventSource }) {
 
       {inspectMode && (
         <div
-          role="region"
+          role="dialog"
+          aria-modal="true"
           aria-label="3D inspection controls"
           className="fixed bottom-3 left-3 right-3 sm:bottom-6 sm:left-auto sm:right-6 z-40 flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3 bg-[var(--surface-glass-strong)] backdrop-blur-xl border border-[var(--surface-border)] shadow-2xl rounded-2xl sm:rounded-full px-3 sm:px-5 py-3"
         >
@@ -162,7 +171,7 @@ export default function SceneCanvas({ eventSource }) {
                     onClick={() => setInspectMorphPreset(preset.id)}
                     className={`px-2 sm:px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider transition-colors ${
                       active
-                        ? "bg-[var(--accent-primary)] text-white"
+                        ? "bg-[var(--accent-primary)] text-[var(--accent-on-solid)]"
                         : "text-[var(--text-secondary)] hover:bg-[var(--surface-pill)]"
                     }`}
                   >
@@ -172,7 +181,7 @@ export default function SceneCanvas({ eventSource }) {
               })}
             </div>
           ) : (
-            <span className="px-3 py-1 rounded-full bg-[var(--accent-primary)] text-white text-[11px] font-bold uppercase tracking-wider">
+            <span className="px-3 py-1 rounded-full bg-[var(--accent-primary)] text-[var(--accent-on-solid)] text-[11px] font-bold uppercase tracking-wider">
               {inspectTarget} 3D
             </span>
           )}
@@ -183,7 +192,7 @@ export default function SceneCanvas({ eventSource }) {
             ref={exitBtnRef}
             type="button"
             onClick={() => setInspectMode(false)}
-            className="inline-flex shrink-0 items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--text-primary)] text-[var(--bg-primary)] text-xs font-bold uppercase tracking-wider hover:bg-[var(--accent-primary)] hover:text-white transition-colors"
+            className="inline-flex shrink-0 items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--text-primary)] text-[var(--bg-primary)] text-xs font-bold uppercase tracking-wider hover:bg-[var(--accent-primary)] hover:text-[var(--accent-on-solid)] transition-colors"
           >
             Exit 3D <X size={14} />
           </button>

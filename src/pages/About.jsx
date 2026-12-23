@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { motion as Motion } from "framer-motion";
 import { GraduationCap, Award, Users, Code, Sparkles, ExternalLink, FileText, X } from "lucide-react";
-import profileImg from "../assets/p1.png";
+import profileImg from "../assets/profile-optimized.webp";
 import Inspect3DButton from "../components/Inspect3DButton";
 import { clearHoverAccent, setHoverAccent } from "../three/sceneStore";
 
@@ -56,6 +56,9 @@ const About = () => {
                 src={profileImg}
                 alt="Velmurugan V"
                 loading="lazy"
+                decoding="async"
+                width={800}
+                height={1280}
                 className="w-full h-full object-cover hover:scale-105 transition-all duration-700"
               />
             </div>
@@ -112,7 +115,7 @@ const About = () => {
                 onClick={() => setShowCert(true)}
                 onMouseEnter={() => setHoverAccent("#6366f1", 0.9)}
                 onMouseLeave={clearHoverAccent}
-                className="px-10 py-5 bg-[var(--text-primary)] hover:bg-[var(--accent-primary)] text-[var(--bg-primary)] hover:text-white font-bold rounded-full shadow-[var(--shadow-card)] transition-all flex items-center gap-3 group"
+                className="px-10 py-5 bg-[var(--text-primary)] hover:bg-[var(--accent-primary)] text-[var(--bg-primary)] hover:text-[var(--accent-on-solid)] font-bold rounded-full shadow-[var(--shadow-card)] transition-all flex items-center gap-3 group"
               >
                 View My Certificates
                 <Award className="w-5 h-5 opacity-70 group-hover:opacity-100 transition-opacity" />
@@ -138,10 +141,10 @@ const About = () => {
                   className="card-interactive group flex justify-between items-start gap-4 bg-[var(--surface-glass)] backdrop-blur-xl border border-[var(--surface-border)] shadow-[var(--shadow-card)] rounded-2xl p-5"
                 >
                   <div>
-                    <h4 className="text-lg font-black text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors duration-300 uppercase tracking-tight">{edu.degree}</h4>
+                    <h3 className="text-lg font-black text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors duration-300 uppercase tracking-tight">{edu.degree}</h3>
                     <p className="text-sm font-bold text-[var(--text-muted)] uppercase tracking-widest">{edu.institution}</p>
                   </div>
-                  <div className="text-sm font-black text-[var(--text-primary)] bg-[var(--surface-pill)] border border-[var(--border)] group-hover:bg-[var(--accent-primary)] group-hover:text-white group-hover:border-transparent transition-colors duration-300 px-3 py-1 rounded-full whitespace-nowrap">
+                  <div className="text-sm font-black text-[var(--text-primary)] bg-[var(--surface-pill)] border border-[var(--border)] group-hover:bg-[var(--accent-primary)] group-hover:text-[var(--accent-on-solid)] group-hover:border-transparent transition-colors duration-300 px-3 py-1 rounded-full whitespace-nowrap">
                     {edu.year}
                   </div>
                 </div>
@@ -153,7 +156,7 @@ const About = () => {
 
       {/* Certificates Modal */}
       {showCert && (
-        <CertificateDialog onClose={() => setShowCert(false)} className="fixed inset-0 z-[100] bg-[var(--bg-primary)] text-[var(--text-primary)] flex flex-col p-6 md:p-12 overflow-y-auto animate-in fade-in slide-in-from-bottom-10 duration-500">
+        <CertificateDialog aria-label="Verified certificates" onClose={() => setShowCert(false)} className="fixed inset-0 z-[100] bg-[var(--bg-primary)] text-[var(--text-primary)] flex flex-col p-6 md:p-12 overflow-y-auto animate-in fade-in slide-in-from-bottom-10 duration-500">
           <button
             aria-label="Close certificates"
             onClick={() => setShowCert(false)}
@@ -185,6 +188,8 @@ const About = () => {
                       <img
                         src={cert.image}
                         alt={cert.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover transition-all duration-700"
                       />
                     )}
@@ -204,6 +209,7 @@ const About = () => {
                     {cert.file && (
                       <a
                         href={cert.file}
+                        aria-label={`View PDF for ${cert.title}`}
                         target="_blank" rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 mt-4 text-xs font-bold uppercase tracking-widest text-[var(--text-primary)] underline underline-offset-4"
                       >
@@ -220,7 +226,7 @@ const About = () => {
 
       {/* Full-size Image Preview */}
       {selectedImage && (
-        <CertificateDialog onClose={() => setSelectedImage(null)}
+        <CertificateDialog aria-label="Certificate image preview" onClose={() => setSelectedImage(null)}
           className="fixed inset-0 z-[110] bg-black/95 backdrop-blur-xl flex items-center justify-center p-4 cursor-zoom-out"
           onClick={() => setSelectedImage(null)}
         >

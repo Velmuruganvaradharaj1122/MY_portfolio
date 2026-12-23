@@ -2,7 +2,7 @@
 import React from "react";
 import { motion as Motion } from "framer-motion";
 import { Award, Code, MapPin } from "lucide-react";
-import profileImg from "../assets/vel (2).png";
+import profileImg from "../assets/vel-optimized.webp";
 import walkarooLogo from "../assets/icons/walkaroo-social.webp";
 import Inspect3DButton from "./Inspect3DButton";
 import {
@@ -22,16 +22,14 @@ const Header = () => {
       {/* Background Watermark */}
       <div
         aria-hidden="true"
-        style={{ color: "var(--watermark-color)" }}
-        className="absolute top-20 left-0 text-[20vw] font-black uppercase pointer-events-none select-none leading-none z-0"
-      >
-        Creative
-      </div>
+        data-watermark="Creative"
+        className="hero-watermark absolute top-20 left-0 text-[20vw] font-black uppercase pointer-events-none select-none leading-none z-0"
+      />
 
       <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         {/* Left Content - Takes 7 columns */}
         <Motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 1, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
           className="lg:col-span-7 z-10 space-y-8"
@@ -50,7 +48,7 @@ const Header = () => {
             </Motion.div>
 
             <h1 className="text-huge text-[var(--text-primary)]">
-              HELLO. <br />
+              <span className="sr-only">Velmurugan V, Full-Stack Developer. </span>HELLO. <br />
               <span className="text-gradient">I'M VEL.</span>
             </h1>
           </div>
@@ -68,7 +66,7 @@ const Header = () => {
               whileTap={{ scale: 0.98 }}
               onMouseEnter={() => setHoverAccent("#6366f1", 1)}
               onMouseLeave={clearHoverAccent}
-              className="px-10 py-5 bg-[var(--text-primary)] text-[var(--bg-primary)] font-bold rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.15)] hover:bg-[var(--accent-primary)] hover:text-white transition-all flex items-center gap-3 group z-20 relative"
+              className="px-10 py-5 bg-[var(--text-primary)] text-[var(--bg-primary)] font-bold rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.15)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-on-solid)] transition-all flex items-center gap-3 group z-20 relative"
             >
               View My Work
               <div className="w-2 h-2 rounded-full bg-current group-hover:scale-150 transition-transform"></div>
@@ -89,7 +87,7 @@ const Header = () => {
 
         {/* Right Image Content - Takes 5 columns */}
         <Motion.div
-          initial={{ opacity: 0, x: 50 }}
+          initial={{ opacity: 1, x: 0 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 1, ease: "easeOut", delay: 0.2 }}
           className="lg:col-span-5 relative flex justify-center lg:justify-end"
@@ -104,7 +102,9 @@ const Header = () => {
                   className="w-full h-full object-cover"
                   fetchPriority="high"
                   loading="eager"
-                  decoding="sync"
+                  decoding="async"
+                  width={408}
+                  height={612}
                 />
                 {/* Overlay to convert '25 to B'25 */}
                 <div aria-hidden="true" className="absolute bottom-6 right-6 bg-gradient-to-r from-[#9d4edd] to-[#ff4d6d] px-6 py-2 rounded-[20px] flex items-center justify-center text-white font-black text-xl tracking-wider shadow-2xl z-50">

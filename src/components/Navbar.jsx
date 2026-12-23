@@ -1,5 +1,5 @@
 // src/components/Navbar.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { setInspectMode, useTheme } from "../three/sceneStore";
 
@@ -8,6 +8,38 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [theme, , toggleTheme] = useTheme();
   const isDark = theme === "dark";
+  const menuButton = useRef(null);
+  const menuPanel = useRef(null);
+  const wasOpen = useRef(false);
+
+  useEffect(() => {
+    if (!isOpen) {
+      if (wasOpen.current) menuButton.current?.focus();
+      wasOpen.current = false;
+      return;
+    }
+    wasOpen.current = true;
+    menuPanel.current?.querySelector("button")?.focus();
+    const handleKey = (event) => {
+      if (event.key === "Escape") setIsOpen(false);
+      if (event.key !== "Tab") return;
+      const controls = [...menuPanel.current.querySelectorAll("button, a")];
+      const first = controls[0];
+      const last = controls.at(-1);
+      if ((event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    };
+    window.addEventListener("keydown", handleKey);
+    const media = window.matchMedia("(min-width: 768px)");
+    const closeOnDesktop = (event) => { if (event.matches) setIsOpen(false); };
+    media.addEventListener("change", closeOnDesktop);
+    return () => {
+      window.removeEventListener("keydown", handleKey);
+      media.removeEventListener("change", closeOnDesktop);
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -26,7 +58,7 @@ const Navbar = () => {
   ];
 
   return (
-    <nav
+    <nav aria-label="Main navigation"
       className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 border-b ${
         scrolled
           ? "bg-[var(--surface-nav)] border-[var(--border)] py-4"
@@ -87,9 +119,11 @@ const Navbar = () => {
           </button>
 
           <button
+            ref={menuButton}
             aria-label="Toggle Menu"
             aria-expanded={isOpen}
-            className="text-[var(--text-primary)] focus:outline-none"
+            aria-controls="mobile-navigation"
+            className="text-[var(--text-primary)] p-2"
             onClick={() => setIsOpen(!isOpen)}
           >
             {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -99,6 +133,8 @@ const Navbar = () => {
 
       {/* Mobile Menu */}
       <div
+        id="mobile-navigation"
+        ref={menuPanel}
         inert={!isOpen}
         className={`fixed inset-0 overflow-y-auto bg-[var(--bg-primary)] z-[60] flex flex-col items-center justify-center space-y-12 transition-all duration-700 ease-in-out md:hidden ${
           isOpen ? "translate-y-0 opacity-100 pointer-events-auto" : "-translate-y-full opacity-0 pointer-events-none"

@@ -23,27 +23,28 @@ import iconCanva from "../assets/icons/canva.png";
 import { certificates } from "./certificateData";
 import CertificateDialog from "../components/CertificateDialog";
 
-const MarqueeLine = ({ items, direction = 1, speed = 40 }) => {
+const MarqueeLine = ({ items, direction = 1, speed = 40, paused }) => {
   const duplicatedItems = [...items, ...items, ...items];
 
   return (
     <div className="relative flex overflow-hidden py-10 border-y border-[var(--border)] italic">
       <div
-        className={`flex gap-16 whitespace-nowrap min-w-full pause-on-hover ${direction > 0 ? 'animate-marquee-right' : 'animate-marquee-left'
+        className={`skill-marquee flex gap-16 whitespace-nowrap min-w-full pause-on-hover ${direction > 0 ? 'animate-marquee-right' : 'animate-marquee-left'
           }`}
-        style={{ '--speed': `${speed}s` }}
+        style={{ '--speed': `${speed}s`, animationPlayState: paused ? 'paused' : undefined }}
       >
         {duplicatedItems.map((skill, idx) => (
           <div
             key={idx}
+            aria-hidden={idx >= items.length ? true : undefined}
             onMouseEnter={() => setHoverAccent(idx % 2 === 0 ? "#6366f1" : "#f43f5e", 0.8)}
             onMouseLeave={clearHoverAccent}
-            className="flex items-center gap-6 group cursor-default"
+            className={`flex items-center gap-6 group cursor-default ${idx >= items.length ? "marquee-copy" : ""}`}
           >
             {skill.icon && (
               <img
                 src={skill.icon}
-                alt={skill.name}
+                alt=""
                 loading="lazy"
                 className="w-8 h-8 md:w-12 md:h-12 object-contain transition-all duration-500"
               />
@@ -61,6 +62,7 @@ const MarqueeLine = ({ items, direction = 1, speed = 40 }) => {
 
 const Skills = () => {
   const [selectedImage, setSelectedImage] = useState(null);
+  const [marqueePaused, setMarqueePaused] = useState(false);
 
   const allSkills = [
     { name: "React", icon: iconReact },
@@ -91,8 +93,11 @@ const Skills = () => {
       </div>
 
       <div className="-mx-6 md:-mx-12 flex flex-col">
-        <MarqueeLine items={allSkills.slice(0, 5)} direction={-1} speed={50} />
-        <MarqueeLine items={allSkills.slice(5)} direction={1} speed={50} />
+        <button type="button" aria-pressed={marqueePaused} onClick={() => setMarqueePaused(value => !value)} className="motion-reduce:hidden self-end mr-6 md:mr-12 mb-3 px-3 py-2 text-xs font-bold rounded-full border border-[var(--border)] bg-[var(--surface-glass)]">
+          {marqueePaused ? "Resume skills animation" : "Pause skills animation"}
+        </button>
+        <MarqueeLine items={allSkills.slice(0, 5)} direction={-1} speed={50} paused={marqueePaused} />
+        <MarqueeLine items={allSkills.slice(5)} direction={1} speed={50} paused={marqueePaused} />
       </div>
 
       {/* Certificates Section */}
@@ -166,6 +171,7 @@ const Skills = () => {
                   {cert.file && (
                     <a
                       href={cert.file}
+                      aria-label={`View PDF for ${cert.title}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-xs font-bold uppercase tracking-widest flex items-center gap-2 hover:text-gray-400 transition-colors"
@@ -182,7 +188,7 @@ const Skills = () => {
 
       {/* Image Preview Modal */}
       {selectedImage && (
-        <CertificateDialog onClose={() => setSelectedImage(null)}
+        <CertificateDialog aria-label="Certificate image preview" onClose={() => setSelectedImage(null)}
           className="fixed inset-0 z-[110] bg-black/95 backdrop-blur-xl flex items-center justify-center p-4 cursor-zoom-out"
           onClick={() => setSelectedImage(null)}
         >

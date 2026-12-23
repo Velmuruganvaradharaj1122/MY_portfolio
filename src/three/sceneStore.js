@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import * as THREE from "three";
+import { Vector2 } from "three/src/math/Vector2.js";
+import { Vector3 } from "three/src/math/Vector3.js";
+import { Color } from "three/src/math/Color.js";
 
 const DEFAULT_ACCENT = "#6366f1";
 
@@ -37,12 +39,12 @@ const getChapterIndex = (progress) => Math.min(4, Math.max(0, Math.round(progres
 export const sceneStore = {
   scrollProgress: 0,
   chapterIndex: 0,
-  pointerNDC: new THREE.Vector2(0, 0),
-  pointerWorld: new THREE.Vector3(0, 0, 0),
+  pointerNDC: new Vector2(0, 0),
+  pointerWorld: new Vector3(0, 0, 0),
   pointerActive: false,
   hoverTarget: 0,
-  targetAccentColor: new THREE.Color(DEFAULT_ACCENT),
-  pulseOrigin: new THREE.Vector3(0, 0, 0),
+  targetAccentColor: new Color(DEFAULT_ACCENT),
+  pulseOrigin: new Vector3(0, 0, 0),
   pulseActive: false,
   pulseElapsed: 0,
   inspectMode: false,

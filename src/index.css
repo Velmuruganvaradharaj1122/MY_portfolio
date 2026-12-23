@@ -16,11 +16,12 @@
   --surface-nav: rgba(255, 255, 255, 0.82);
   --surface-border: rgba(0, 0, 0, 0.12);
   --watermark-color: rgba(0, 0, 0, 0.06);
-  --accent-primary: #6366f1;
+  --accent-primary: #4f46e5;
+  --accent-on-solid: #ffffff;
   /* Indigo */
-  --accent-secondary: #f43f5e;
+  --accent-secondary: #be123c;
   /* Rose */
-  --accent-tertiary: #10b981;
+  --accent-tertiary: #047857;
   /* Emerald */
   --gradient-primary: linear-gradient(135deg, #6366f1 0%, #f43f5e 100%);
   --border: rgba(0, 0, 0, 0.24);
@@ -35,6 +36,10 @@ html[data-theme="dark"] {
   --text-primary: #F8FAFC;
   --text-secondary: #CBD5E1;
   --text-muted: #94A3B8;
+  --accent-primary: #a5b4fc;
+  --accent-secondary: #fb7185;
+  --accent-tertiary: #6ee7b7;
+  --accent-on-solid: #111827;
   --surface-glass: rgba(18, 18, 28, 0.76);
   --surface-glass-strong: rgba(20, 20, 32, 0.9);
   --surface-subtle: #14141F;
@@ -56,6 +61,7 @@ html[data-theme="dark"] {
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
   background-color: var(--bg-primary);
   overflow-x: clip;
   transition: background-color 0.4s ease;
@@ -286,4 +292,37 @@ body {
   .card-interactive:focus-within {
     transform: none;
   }
+}
+
+:where(a, button, input, textarea):focus-visible {
+  outline: 3px solid var(--accent-primary);
+  outline-offset: 4px;
+}
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 2px solid var(--accent-primary);
+  transform: translateY(-150%);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .skill-marquee {
+    flex-wrap: wrap;
+    justify-content: center;
+    white-space: normal;
+    gap: 1rem;
+  }
+  .marquee-copy { display: none; }
+}
+
+.hero-watermark::before {
+  content: attr(data-watermark);
+  color: var(--watermark-color);
 }
