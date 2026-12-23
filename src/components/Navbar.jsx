@@ -18,11 +18,11 @@ const Navbar = () => {
   }, []);
 
   const navLinks = [
-    { name: "Home", href: "/#home" },
-    { name: "About Me", href: "/#about" },
-    { name: "Skills", href: "/#skills" },
-    { name: "Projects", href: "/#projects" },
-    { name: "Contact", href: "/#contact" },
+    { name: "Home", href: import.meta.env.BASE_URL + "#home" },
+    { name: "About Me", href: import.meta.env.BASE_URL + "#about" },
+    { name: "Skills", href: import.meta.env.BASE_URL + "#skills" },
+    { name: "Projects", href: import.meta.env.BASE_URL + "#projects" },
+    { name: "Contact", href: import.meta.env.BASE_URL + "#contact" },
   ];
 
   return (
@@ -37,7 +37,7 @@ const Navbar = () => {
         {/* Logo */}
         <div className="flex items-center">
           <a
-            href="/#home"
+            href={import.meta.env.BASE_URL + "#home"}
             className="text-xl font-black tracking-tighter uppercase text-[var(--text-primary)]"
           >
             Velmurugan<span className="text-[var(--accent-primary)]">.</span>
