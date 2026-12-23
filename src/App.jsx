@@ -1,5 +1,5 @@
 // src/App.jsx
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Routes, Route, Outlet, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Header from "./components/Header";
@@ -14,14 +14,21 @@ import {
   clearPointerActive,
   setPointerNDC,
   setRoutePath,
+  setInspectMode,
   setScrollProgress,
 } from "./three/sceneStore";
 
 const Layout = () => {
   const [rootEl, setRootEl] = useState(null);
   const location = useLocation();
+  const previousPath = useRef(location.pathname);
 
   useEffect(() => {
+    if (previousPath.current !== location.pathname) {
+      setInspectMode(false);
+      window.scrollTo({ top: 0, behavior: "instant" });
+      previousPath.current = location.pathname;
+    }
     setRoutePath(location.pathname);
   }, [location.pathname]);
 

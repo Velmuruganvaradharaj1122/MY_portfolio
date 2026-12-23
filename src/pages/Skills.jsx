@@ -1,6 +1,7 @@
 // src/pages/Skills.jsx
 import React, { useState } from 'react';
 import { motion as Motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import {
   Code2, Database, Globe, Cpu, Layout, Server,
   Terminal, Layers, Monitor, Binary, Sparkles,
@@ -82,7 +83,7 @@ const Skills = () => {
       </div>
 
       <div className="mb-20 flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <h2 className="text-6xl md:text-8xl font-black tracking-tighter uppercase leading-none">
+        <h2 className="text-[clamp(2.5rem,13vw,3.75rem)] md:text-8xl font-black tracking-tighter uppercase leading-none">
           TECHNICAL <br />
           <span className="text-[var(--text-secondary)]">EXPERTISE.</span>
         </h2>
@@ -103,6 +104,9 @@ const Skills = () => {
               <span className="text-xs font-black uppercase tracking-[0.3em] text-[var(--text-muted)]">Certifications</span>
             </div>
             <h3 className="text-4xl font-black uppercase tracking-tighter">Verified Certificates</h3>
+            <Link to="/certificates/" className="inline-flex items-center gap-2 text-sm font-bold text-[var(--text-primary)] underline underline-offset-4 hover:text-[var(--accent-primary)]">
+              View and download all certificates <ExternalLink size={16} />
+            </Link>
           </div>
           <p className="text-lg text-[var(--text-muted)] font-medium max-w-sm">
             Continuous learning is the key to mastering the digital world.

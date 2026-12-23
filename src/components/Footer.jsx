@@ -6,9 +6,9 @@ const Footer = () => {
   return (
     <footer className="py-20 border-t border-[var(--border)] section-container">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-16">
-        <div className="space-y-8">
+        <div className="space-y-8 w-full min-w-0 md:w-auto">
           <div className="space-y-2">
-            <h2 className="text-6xl md:text-9xl font-black tracking-tighter uppercase leading-none text-[var(--text-primary)]">
+            <h2 className="text-[clamp(2rem,10vw,3.75rem)] md:text-[clamp(3.75rem,8vw,8rem)] xl:text-9xl font-black tracking-tighter uppercase leading-none text-[var(--text-primary)]">
               VELMURUGAN <br /> V.
             </h2>
             <p className="text-xl md:text-2xl text-[var(--text-secondary)] font-medium max-w-sm">

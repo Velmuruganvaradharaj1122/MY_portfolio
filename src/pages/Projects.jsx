@@ -79,7 +79,7 @@ const Projects = () => {
     },
     {
       name: "SEO Engine",
-      image: "https://images.unsplash.com/photo-1551288049-bbda38a5fbd7?q=80&w=2070&auto=format&fit=crop",
+      image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1200&auto=format&fit=crop",
       desc: "Advanced search engine optimization and analysis tool."
     },
     {
@@ -98,7 +98,7 @@ const Projects = () => {
 
       <div className="mb-24 flex flex-col md:flex-row md:items-end justify-between gap-8">
         <div className="space-y-4">
-          <h2 className="text-6xl md:text-8xl font-black tracking-tighter uppercase leading-none">
+          <h2 className="text-[clamp(2.5rem,13vw,3.75rem)] md:text-8xl font-black tracking-tighter uppercase leading-none">
             FEATURED <br />
             <span className="text-[var(--text-secondary)]">CREATIONS.</span>
           </h2>

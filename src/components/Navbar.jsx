@@ -1,7 +1,7 @@
 // src/components/Navbar.jsx
 import React, { useState, useEffect } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
-import { useTheme } from "../three/sceneStore";
+import { setInspectMode, useTheme } from "../three/sceneStore";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -38,6 +38,7 @@ const Navbar = () => {
         <div className="flex items-center">
           <a
             href={import.meta.env.BASE_URL + "#home"}
+            onClick={() => setInspectMode(false)}
             className="text-xl font-black tracking-tighter uppercase text-[var(--text-primary)]"
           >
             Velmurugan<span className="text-[var(--accent-primary)]">.</span>
@@ -51,6 +52,7 @@ const Navbar = () => {
               <li key={link.name}>
                 <a
                   href={link.href}
+                  onClick={() => setInspectMode(false)}
                   className="text-[13px] font-bold uppercase tracking-widest text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors relative group"
                 >
                   {link.name}
@@ -114,7 +116,10 @@ const Navbar = () => {
             key={link.name}
             href={link.href}
             className="text-4xl font-black uppercase tracking-tighter text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors"
-            onClick={() => setIsOpen(false)}
+            onClick={() => {
+              setInspectMode(false);
+              setIsOpen(false);
+            }}
           >
             {link.name}
           </a>

@@ -118,7 +118,7 @@ const Header = () => {
               initial={{ opacity: 0, y: 20, scale: 0.92 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.7, delay: 0.35, ease: "easeOut" }}
-              className="absolute -top-6 -right-6 md:-right-12 z-30"
+              className="absolute -top-6 right-0 md:-right-12 z-30"
             >
               <div
                 ref={(el) => registerHeroCard(0, el)}
@@ -142,7 +142,7 @@ const Header = () => {
               initial={{ opacity: 0, y: 20, scale: 0.92 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.7, delay: 0.47, ease: "easeOut" }}
-              className="absolute -bottom-6 -left-6 md:-left-12 z-30"
+              className="absolute -bottom-6 left-0 md:-left-12 z-30"
             >
               <div
                 ref={(el) => registerHeroCard(1, el)}

@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import PortfolioScene from "./PortfolioScene";
 import {
   setInspectMode,
+  setInspectAvailable,
   setInspectMorphPreset,
   useInspectMode,
   useInspectMorphPreset,
@@ -25,6 +26,10 @@ class WebGLErrorBoundary extends React.Component {
 
   static getDerivedStateFromError() {
     return { hasError: true };
+  }
+
+  componentDidCatch() {
+    setInspectAvailable(false);
   }
 
   render() {
@@ -95,14 +100,12 @@ export default function SceneCanvas({ eventSource }) {
     };
   }, []);
 
-  if (contextLost) {
-    return <CssMeshFallback />;
-  }
-
   return (
     <WebGLErrorBoundary fallback={<CssMeshFallback />}>
+      {contextLost && <CssMeshFallback />}
       <div
-        aria-hidden={!inspectMode}
+        aria-hidden={!inspectMode || contextLost}
+        style={contextLost ? { visibility: "hidden" } : undefined}
         className={`fixed inset-0 transition-opacity duration-500 ${
           inspectMode
             ? "z-30 pointer-events-auto cursor-grab active:cursor-grabbing"
@@ -110,7 +113,7 @@ export default function SceneCanvas({ eventSource }) {
         }`}
       >
         <Canvas
-          frameloop={reducedMotion ? "demand" : "always"}
+          frameloop={contextLost ? "never" : reducedMotion ? "demand" : "always"}
           dpr={[1, 2]}
           camera={{ position: [0, 0, 7], fov: 42, near: 0.1, far: 50 }}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
@@ -121,10 +124,12 @@ export default function SceneCanvas({ eventSource }) {
             canvasElRef.current = dom;
             const handleLost = (event) => {
               event.preventDefault();
+              setInspectAvailable(false);
               setContextLost(true);
             };
             const handleRestored = () => {
               setContextLost(false);
+              setInspectAvailable(true);
             };
             dom.addEventListener("webglcontextlost", handleLost);
             dom.addEventListener("webglcontextrestored", handleRestored);
@@ -132,6 +137,7 @@ export default function SceneCanvas({ eventSource }) {
               dom.removeEventListener("webglcontextlost", handleLost);
               dom.removeEventListener("webglcontextrestored", handleRestored);
             };
+            setInspectAvailable(true);
           }}
         >
           <PortfolioScene />
@@ -142,10 +148,10 @@ export default function SceneCanvas({ eventSource }) {
         <div
           role="region"
           aria-label="3D inspection controls"
-          className="fixed bottom-6 right-6 z-40 flex flex-wrap items-center gap-3 bg-[var(--surface-glass-strong)] backdrop-blur-xl border border-[var(--surface-border)] shadow-2xl rounded-full px-5 py-3"
+          className="fixed bottom-3 left-3 right-3 sm:bottom-6 sm:left-auto sm:right-6 z-40 flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3 bg-[var(--surface-glass-strong)] backdrop-blur-xl border border-[var(--surface-border)] shadow-2xl rounded-2xl sm:rounded-full px-3 sm:px-5 py-3"
         >
           {inspectTarget === "home" ? (
-            <div className="flex items-center gap-1.5 pr-2 border-r border-[var(--border)]">
+            <div className="flex flex-wrap justify-center items-center gap-1 sm:gap-1.5 sm:pr-2 sm:border-r border-[var(--border)]">
               {MORPH_PRESETS.map((preset) => {
                 const active = morphPreset === preset.id;
                 return (
@@ -154,7 +160,7 @@ export default function SceneCanvas({ eventSource }) {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setInspectMorphPreset(preset.id)}
-                    className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider transition-colors ${
+                    className={`px-2 sm:px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider transition-colors ${
                       active
                         ? "bg-[var(--accent-primary)] text-white"
                         : "text-[var(--text-secondary)] hover:bg-[var(--surface-pill)]"
@@ -177,7 +183,7 @@ export default function SceneCanvas({ eventSource }) {
             ref={exitBtnRef}
             type="button"
             onClick={() => setInspectMode(false)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--text-primary)] text-[var(--bg-primary)] text-xs font-bold uppercase tracking-wider hover:bg-[var(--accent-primary)] hover:text-white transition-colors"
+            className="inline-flex shrink-0 items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--text-primary)] text-[var(--bg-primary)] text-xs font-bold uppercase tracking-wider hover:bg-[var(--accent-primary)] hover:text-white transition-colors"
           >
             Exit 3D <X size={14} />
           </button>

@@ -46,6 +46,7 @@ export const sceneStore = {
   pulseActive: false,
   pulseElapsed: 0,
   inspectMode: false,
+  inspectAvailable: false,
   inspectTarget: "home",
   inspectMorphPreset: "auto",
   routePath: "/",
@@ -56,6 +57,7 @@ export const sceneStore = {
 };
 
 const inspectListeners = new Set();
+const inspectAvailabilityListeners = new Set();
 const inspectMorphListeners = new Set();
 const reducedMotionListeners = new Set();
 const themeListeners = new Set();
@@ -134,8 +136,15 @@ export function triggerPulse(worldPoint) {
   sceneStore.pulseElapsed = 0;
 }
 
+export function setInspectAvailable(available) {
+  if (sceneStore.inspectAvailable === available) return;
+  sceneStore.inspectAvailable = available;
+  if (!available) setInspectMode(false);
+  inspectAvailabilityListeners.forEach((cb) => cb(available));
+}
+
 export function setInspectMode(nextValue, targetSection) {
-  const boolVal = Boolean(nextValue);
+  const boolVal = Boolean(nextValue) && sceneStore.inspectAvailable;
   sceneStore.inspectMode = boolVal;
   if (boolVal && targetSection) {
     sceneStore.inspectTarget = targetSection;
@@ -186,6 +195,16 @@ export function useInspectMode() {
     return () => inspectListeners.delete(setState);
   }, []);
   return [inspectMode, setInspectMode, sceneStore.inspectTarget];
+}
+
+export function useInspectAvailable() {
+  const [available, setAvailable] = useState(sceneStore.inspectAvailable);
+  useEffect(() => {
+    inspectAvailabilityListeners.add(setAvailable);
+    setAvailable(sceneStore.inspectAvailable);
+    return () => inspectAvailabilityListeners.delete(setAvailable);
+  }, []);
+  return available;
 }
 
 export function useInspectMorphPreset() {

@@ -31,7 +31,7 @@ const Certificates = () => {
               </div>
               <h3 className="text-xl font-semibold text-[var(--text-primary)]">{cert.title}</h3>
               <p className="text-[var(--text-muted)] text-sm mt-1">{cert.provider}</p>
-              <div className="mt-4 flex gap-3">
+              <div className="mt-4 flex flex-wrap gap-3">
                 <a
                   href={cert.file || cert.image}
                   target="_blank"

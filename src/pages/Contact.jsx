@@ -107,7 +107,7 @@ const Contact = () => {
                 Open email draft
                 <Send className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
               </button>
-              <p className="text-sm text-[var(--text-secondary)]">Send the draft in your email app. If it doesn?t open, email velmuruganvaradharaj@gmail.com directly.</p>
+              <p className="text-sm text-[var(--text-secondary)]">Send the draft in your email app. If it doesn't open, email velmuruganvaradharaj@gmail.com directly.</p>
             </form>
           </div>
         </div>

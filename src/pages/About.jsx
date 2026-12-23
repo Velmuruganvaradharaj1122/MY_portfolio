@@ -76,7 +76,7 @@ const About = () => {
           className="lg:col-span-7 flex flex-col justify-center space-y-12"
         >
           <div className="space-y-6">
-            <h2 className="text-5xl md:text-7xl font-black tracking-tighter text-[var(--text-primary)] leading-none">
+            <h2 className="text-[clamp(2rem,11vw,3rem)] md:text-7xl font-black tracking-tighter text-[var(--text-primary)] leading-none">
               PASSIONATE <br />
               <span className="text-gradient">INNOVATOR.</span>
             </h2>
@@ -164,7 +164,7 @@ const About = () => {
 
           <div className="max-w-7xl mx-auto w-full pt-20">
             <div className="mb-16">
-              <h3 className="text-6xl md:text-8xl font-black tracking-tighter uppercase mb-6">
+              <h3 className="text-[clamp(2rem,10vw,3.75rem)] md:text-8xl font-black tracking-tighter uppercase mb-6">
                 VERIFIED <br />
                 <span className="text-gradient">CERTIFICATES.</span>
               </h3>
