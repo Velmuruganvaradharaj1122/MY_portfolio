@@ -1,6 +1,6 @@
 // src/components/Header.jsx
 import React from "react";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import { TypeAnimation } from "react-type-animation";
 import { Award, Briefcase, Code, Search, MapPin } from "lucide-react";
 import profileImg from "../assets/vel (2).png";
@@ -23,14 +23,14 @@ const Header = () => {
 
       <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         {/* Left Content - Takes 7 columns */}
-        <motion.div
+        <Motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
           className="lg:col-span-7 z-10 space-y-8"
         >
           <div className="space-y-4">
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2 }}
@@ -40,7 +40,7 @@ const Header = () => {
               <span className="text-xs font-black uppercase tracking-[0.3em] text-[var(--text-secondary)]">
                 Web Developer & SEO Specialist
               </span>
-            </motion.div>
+            </Motion.div>
 
             <h1 className="text-huge text-[var(--text-primary)]">
               HELLO. <br />
@@ -55,7 +55,7 @@ const Header = () => {
           </p>
 
           <div className="flex flex-wrap gap-6 pt-4">
-            <motion.a
+            <Motion.a
               href="#projects"
               whileHover={{ scale: 1.02, boxShadow: "0 20px 40px -10px rgba(99,102,241,0.4)" }}
               whileTap={{ scale: 0.98 }}
@@ -63,20 +63,20 @@ const Header = () => {
             >
               View My Work
               <div className="w-2 h-2 rounded-full bg-white group-hover:scale-150 transition-transform"></div>
-            </motion.a>
-            <motion.a
+            </Motion.a>
+            <Motion.a
               href="#contact"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               className="px-10 py-5 bg-white/40 backdrop-blur-md border border-white/50 shadow-[0_8px_32px_rgba(0,0,0,0.05)] text-[var(--text-primary)] hover:bg-white/60 hover:border-white/80 font-bold rounded-full transition-all z-20 relative"
             >
               Let's Talk
-            </motion.a>
+            </Motion.a>
           </div>
-        </motion.div>
+        </Motion.div>
 
         {/* Right Image Content - Takes 5 columns */}
-        <motion.div
+        <Motion.div
           initial={{ opacity: 0, x: 50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 1, ease: "easeOut", delay: 0.2 }}
@@ -102,7 +102,7 @@ const Header = () => {
             </div>
 
             {/* Floating Stat Card 1 */}
-            <motion.div
+            <Motion.div
               animate={{ y: [0, -10, 0] }}
               transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
               className="absolute -top-6 -right-6 md:-right-12 bg-white/70 backdrop-blur-xl p-6 rounded-3xl shadow-[0_8px_32px_rgba(0,0,0,0.1)] border border-white/60 z-30 flex items-center gap-4"
@@ -114,10 +114,10 @@ const Header = () => {
                 <div className="text-3xl font-black text-[var(--accent-primary)] leading-tight">20+</div>
                 <div className="text-[10px] font-black uppercase tracking-widest text-black">Projects Completed</div>
               </div>
-            </motion.div>
+            </Motion.div>
 
             {/* Floating Stat Card 2 */}
-            <motion.div
+            <Motion.div
               animate={{ y: [0, 10, 0] }}
               transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 1 }}
               className="absolute -bottom-6 -left-6 md:-left-12 bg-white/70 backdrop-blur-xl p-6 rounded-3xl shadow-[0_8px_32px_rgba(0,0,0,0.1)] border border-white/60 z-30 flex items-center gap-4"
@@ -129,10 +129,10 @@ const Header = () => {
                 <div className="text-sm font-black text-[var(--text-primary)]">Walkaroo</div>
                 <div className="text-[10px] font-bold text-[var(--accent-tertiary)] uppercase tracking-widest">SDE</div>
               </div>
-            </motion.div>
+            </Motion.div>
 
             {/* Floating Card 3 - MERN */}
-            <motion.div
+            <Motion.div
               animate={{ x: [0, 10, 0], y: [0, -5, 0] }}
               transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
               className="absolute top-1/2 -left-20 bg-white/70 backdrop-blur-md p-4 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.1)] border border-white/60 z-20 hidden xl:flex items-center gap-3"
@@ -141,11 +141,11 @@ const Header = () => {
                 <Code size={16} />
               </div>
               <div className="text-[10px] font-black uppercase tracking-widest text-gray-600">MERN Stack Expert</div>
-            </motion.div>
+            </Motion.div>
 
 
             {/* Floating Card 5 - Location */}
-            <motion.div
+            <Motion.div
               animate={{ scale: [1, 1.05, 1] }}
               transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: 2 }}
               className="absolute top-[60%] -right-16 bg-white/70 backdrop-blur-md p-4 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.1)] border border-white/60 z-20 hidden xl:flex items-center gap-3"
@@ -154,9 +154,9 @@ const Header = () => {
                 <MapPin size={16} />
               </div>
               <div className="text-[10px] font-black uppercase tracking-widest text-black">Based in India</div>
-            </motion.div>
+            </Motion.div>
           </div>
-        </motion.div>
+        </Motion.div>
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 // src/pages/Skills.jsx
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import {
   Code2, Database, Globe, Cpu, Layout, Server,
   Terminal, Layers, Monitor, Binary, Sparkles,
@@ -12,13 +12,9 @@ import iconReact from "../assets/icons/react.png";
 import iconNodejs from "../assets/icons/nodejs.png";
 import iconMongodb from "../assets/icons/mongodb.png";
 import iconJs from "../assets/icons/java-script.png";
-import iconHtml from "../assets/icons/html-5.png";
-import iconCss from "../assets/icons/css-3.png";
 import iconTailwind from "../assets/icons/tailwind.png";
 import iconPython from "../assets/icons/python.png";
 import iconSql from "../assets/icons/sql.png";
-import iconGithub from "../assets/icons/github.png";
-import iconVscode from "../assets/icons/vscode.png";
 import iconCanva from "../assets/icons/canva.png";
 
 // Import certificate images
@@ -44,8 +40,6 @@ import pdfHtmlCssJs from "../assets/certificates/Coursera(HTML,CSS,JS).pdf";
 import pdfMySql from "../assets/certificates/MySql for beginers.pdf";
 import pdfObjectDetection from "../assets/certificates/Obeject Dection web application.pdf";
 import pdfSql from "../assets/certificates/SQL certificate.pdf";
-import pdfUdemy1 from "../assets/certificates/UC-155633c7-2718-4347-9d1b-5021c2d41ac6.pdf";
-import pdfUdemy2 from "../assets/certificates/UC-92afccf4-94f8-427f-8ed3-fc5e066baf42.pdf";
 import pdfJs from "../assets/certificates/js Practicals crash course.pdf";
 import pdfUiux from "../assets/certificates/ui&ux with figma.pdf";
 
@@ -148,7 +142,7 @@ const Skills = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
           {certificates.map((cert, idx) => (
-            <motion.div
+            <Motion.div
               key={idx}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -205,7 +199,7 @@ const Skills = () => {
                   )}
                 </div>
               </div>
-            </motion.div>
+            </Motion.div>
           ))}
         </div>
       </div>

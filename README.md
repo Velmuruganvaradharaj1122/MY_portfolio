@@ -27,24 +27,24 @@ A modern, responsive personal portfolio website built with React, Vite, and Tail
 
 ### Prerequisites
 
-- Node.js (v18 or higher recommended)
+- Node.js 22.12+
 - npm
 
 ### Installation
 
 1. Clone the repository (if applicable):
 ```bash
-git clone <repository-url>
+git clone https://github.com/Velmuruganvaradharaj1122/MY_portfolio.git
 ```
 
 2. Navigate to the project directory:
 ```bash
-cd my-portfolio
+cd MY_portfolio
 ```
 
 3. Install dependencies:
 ```bash
-npm install
+npm ci
 ```
 
 4. Start the development server:
@@ -72,3 +72,7 @@ my-portfolio/
 ## 👨‍💻 Author
 
 Velmurugan V
+
+## Validation
+
+Run `npm run lint` and `npm run build`. The contact form opens an email draft; it does not send or store messages on a server.

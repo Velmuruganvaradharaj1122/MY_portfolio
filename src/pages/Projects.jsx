@@ -1,11 +1,11 @@
 // src/pages/Projects.jsx
 import React from "react";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import { Github, ExternalLink, Code } from "lucide-react";
 
 const ProjectCard = ({ project, index }) => {
   return (
-    <motion.div
+    <Motion.div
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
@@ -62,7 +62,7 @@ const ProjectCard = ({ project, index }) => {
           {project.desc}
         </p>
       </div>
-    </motion.div>
+    </Motion.div>
   );
 };
 

@@ -1,6 +1,6 @@
 // src/pages/ABOUT ME .jsx
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import { GraduationCap, Award, Users, Code, Sparkles, ExternalLink, FileText, X } from "lucide-react";
 import profileImg from "../assets/p1.png";
 
@@ -26,8 +26,6 @@ import pdfHtmlCssJs from "../assets/certificates/Coursera(HTML,CSS,JS).pdf";
 import pdfMySql from "../assets/certificates/MySql for beginers.pdf";
 import pdfObjectDetection from "../assets/certificates/Obeject Dection web application.pdf";
 import pdfSql from "../assets/certificates/SQL certificate.pdf";
-import pdfUdemy1 from "../assets/certificates/UC-155633c7-2718-4347-9d1b-5021c2d41ac6.pdf";
-import pdfUdemy2 from "../assets/certificates/UC-92afccf4-94f8-427f-8ed3-fc5e066baf42.pdf";
 import pdfJs from "../assets/certificates/js Practicals crash course.pdf";
 import pdfUiux from "../assets/certificates/ui&ux with figma.pdf";
 
@@ -36,23 +34,23 @@ const About = () => {
   const [selectedImage, setSelectedImage] = useState(null);
 
   const stats = [
-    { label: "MERN Stack", value: "Expert", icon: <Code size={24} />, color: "text-[var(--accent-primary)]" },
-    { label: "SEO Analyst", value: "Active", icon: <Users size={24} />, color: "text-[var(--accent-tertiary)]" },
-    { label: "GPA", value: "8.5", icon: <GraduationCap size={24} />, color: "text-[var(--text-primary)]" },
+    { label: "MERN Stack", value: "Full-stack", icon: <Code size={24} />, color: "text-[var(--accent-primary)]" },
+    { label: "AI Integration", value: "Focus", icon: <Users size={24} />, color: "text-[var(--accent-tertiary)]" },
+    { label: "GPA", value: "8.1", icon: <GraduationCap size={24} />, color: "text-[var(--text-primary)]" },
   ];
 
   const education = [
     {
       degree: "Computer Science Engineering",
       institution: "Rathinam Technical Campus",
-      score: "8.5 CGPA",
+      score: "8.1 CGPA",
       year: "2021 - 2025"
     },
     {
       degree: "Higher Secondary",
       institution: "Kongu Kalvi Nilayam",
       score: "80.21%",
-      year: "2020 - 2021"
+      year: "2019 - 2021"
     },
   ];
 
@@ -82,7 +80,7 @@ const About = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-20">
         {/* Profile Image - Sticky-like on desktop */}
-        <motion.div
+        <Motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
@@ -103,10 +101,10 @@ const About = () => {
             </div>
 
           </div>
-        </motion.div>
+        </Motion.div>
 
         {/* Content */}
-        <motion.div
+        <Motion.div
           initial={{ opacity: 0, x: 30 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
@@ -120,7 +118,7 @@ const About = () => {
             </h2>
             <p className="text-xl md:text-2xl text-[var(--text-secondary)] leading-relaxed font-medium max-w-xl">
               I am a results-driven <span className="text-[var(--accent-primary)] font-extrabold">Full-Stack Developer</span> and
-              Web Developer Intern at <span className="text-[var(--accent-secondary)] font-bold">Walkaroo International</span>, focused on creating premium digital experiences.
+              Software Development Engineer (SDE-1) at <span className="text-[var(--accent-secondary)] font-bold">Walkaroo International</span>, focused on creating premium digital experiences.
             </p>
           </div>
 
@@ -152,7 +150,7 @@ const About = () => {
                 href="#contact"
                 className="px-10 py-5 border-2 border-gray-200 text-[var(--text-primary)] font-bold rounded-full hover:border-[var(--accent-secondary)] hover:text-[var(--accent-secondary)] transition-all flex items-center gap-2"
               >
-                Work With Me <ExternalLink size={16} />
+                Connect With Me <ExternalLink size={16} />
               </a>
             </div>
 
@@ -171,7 +169,7 @@ const About = () => {
               ))}
             </div>
           </div>
-        </motion.div>
+        </Motion.div>
       </div>
 
       {/* Certificates Modal */}
@@ -195,7 +193,7 @@ const About = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {certificates.map((cert, idx) => (
-                <motion.div
+                <Motion.div
                   key={idx}
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -225,14 +223,14 @@ const About = () => {
                     {cert.file && (
                       <a
                         href={cert.file}
-                        target="_blank"
+                        target="_blank" rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 mt-4 text-xs font-bold uppercase tracking-widest text-black underline underline-offset-4"
                       >
                         View PDF <FileText size={14} />
                       </a>
                     )}
                   </div>
-                </motion.div>
+                </Motion.div>
               ))}
             </div>
           </div>
