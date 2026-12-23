@@ -1,1 +1,9 @@
-npm run dev
+To run this project, follow these steps:
+
+1. Install all required dependencies (if you haven't already):
+   npm install
+
+2. Start the development server:
+   npm run dev
+
+3. Open your browser and navigate to the URL provided in the terminal (usually http://localhost:5173).

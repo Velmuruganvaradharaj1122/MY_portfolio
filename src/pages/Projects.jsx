@@ -1,18 +1,26 @@
 // src/pages/Projects.jsx
 import React from "react";
 import { motion as Motion } from "framer-motion";
-import { Github, ExternalLink, Code } from "lucide-react";
+import { Mail, Code } from "lucide-react";
+import { clearHoverAccent, setHoverAccent } from "../three/sceneStore";
+import Inspect3DButton from "../components/Inspect3DButton";
+
+const ACCENT_CYCLE = ["#6366f1", "#f43f5e", "#10b981", "#6366f1"];
 
 const ProjectCard = ({ project, index }) => {
+  const accent = ACCENT_CYCLE[index % ACCENT_CYCLE.length];
+
   return (
     <Motion.div
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.8, delay: index * 0.1 }}
-      className="group"
+      onMouseEnter={() => setHoverAccent(accent, 1)}
+      onMouseLeave={clearHoverAccent}
+      className="card-interactive group bg-[var(--surface-glass)] backdrop-blur-xl border border-[var(--surface-border)] rounded-[48px] p-5 shadow-[var(--shadow-card)]"
     >
-      <div className="relative aspect-[16/10] rounded-[48px] overflow-hidden bg-gray-100 border-2 border-transparent hover:border-[var(--accent-primary)] transition-all duration-700 mb-8">
+      <div className="relative aspect-[16/10] rounded-[48px] overflow-hidden bg-[var(--surface-subtle)] border-2 border-transparent hover:border-[var(--accent-primary)] transition-all duration-700 mb-8">
         <img
           src={project.image}
           alt={project.name}
@@ -24,27 +32,6 @@ const ProjectCard = ({ project, index }) => {
           0{index + 1}
         </div>
 
-        {/* Overlay on hover */}
-        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-6">
-          <a
-            href={project.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="View Live Project"
-            className="w-14 h-14 bg-white rounded-full flex items-center justify-center text-black hover:bg-[var(--accent-primary)] hover:text-white transition-all scale-90 group-hover:scale-100"
-          >
-            <ExternalLink size={24} />
-          </a>
-          <a
-            href={project.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="View Source Code"
-            className="w-14 h-14 bg-white rounded-full flex items-center justify-center text-black hover:bg-[var(--accent-secondary)] hover:text-white transition-all scale-90 group-hover:scale-100 delay-75"
-          >
-            <Github size={24} />
-          </a>
-        </div>
       </div>
 
       <div className="space-y-4 px-4">
@@ -52,7 +39,7 @@ const ProjectCard = ({ project, index }) => {
           <div className="w-8 h-[1px] bg-[var(--accent-primary)]"></div>
           <div className="flex items-center gap-2">
             <Code size={12} className="text-[var(--accent-primary)]" />
-            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-black">Web Development</span>
+            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[var(--text-primary)]">Web Development</span>
           </div>
         </div>
         <h3 className="text-4xl font-black text-[var(--text-primary)] uppercase tracking-tighter leading-none group-hover:text-[var(--accent-primary)] transition-colors duration-500">
@@ -61,6 +48,18 @@ const ProjectCard = ({ project, index }) => {
         <p className="text-lg text-[var(--text-secondary)] font-medium max-w-md">
           {project.desc}
         </p>
+        <div className="flex flex-wrap gap-3">
+          {["Request demo", "Request source code"].map((action) => (
+            <a
+              key={action}
+              href={`mailto:velmuruganvaradharaj@gmail.com?subject=${encodeURIComponent(action + " - " + project.name)}`}
+              aria-label={`${action} for ${project.name} by email`}
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] px-4 py-3 text-sm font-bold hover:text-[var(--accent-primary)]"
+            >
+              <Mail size={16} /> {action}
+            </a>
+          ))}
+        </div>
       </div>
     </Motion.div>
   );
@@ -70,29 +69,21 @@ const Projects = () => {
   const projects = [
     {
       name: "React Bytes",
-      link: "#",
-      github: "#",
       image: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=2070&auto=format&fit=crop",
       desc: "High-performance reusable React component ecosystem."
     },
     {
       name: "Walkaroo CRM",
-      link: "#",
-      github: "#",
       image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=2015&auto=format&fit=crop",
       desc: "Comprehensive enterprise resource planning system built with MERN."
     },
     {
       name: "SEO Engine",
-      link: "#",
-      github: "#",
       image: "https://images.unsplash.com/photo-1551288049-bbda38a5fbd7?q=80&w=2070&auto=format&fit=crop",
       desc: "Advanced search engine optimization and analysis tool."
     },
     {
       name: "E-Store Elite",
-      link: "#",
-      github: "#",
       image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=2070&auto=format&fit=crop",
       desc: "Premium e-commerce platform with focus on high-fashion UX."
     },
@@ -105,14 +96,17 @@ const Projects = () => {
         Work
       </div>
 
-      <div className="mb-24 space-y-4">
-        <h2 className="text-6xl md:text-8xl font-black tracking-tighter uppercase leading-none">
-          FEATURED <br />
-          <span className="text-[var(--text-secondary)]">CREATIONS.</span>
-        </h2>
-        <p className="text-xl md:text-2xl text-[var(--text-secondary)] font-medium max-w-xl">
-          Crafting digital solutions with precision, performance, and purpose.
-        </p>
+      <div className="mb-24 flex flex-col md:flex-row md:items-end justify-between gap-8">
+        <div className="space-y-4">
+          <h2 className="text-6xl md:text-8xl font-black tracking-tighter uppercase leading-none">
+            FEATURED <br />
+            <span className="text-[var(--text-secondary)]">CREATIONS.</span>
+          </h2>
+          <p className="text-xl md:text-2xl text-[var(--text-secondary)] font-medium max-w-xl">
+            Crafting digital solutions with precision, performance, and purpose.
+          </p>
+        </div>
+        <Inspect3DButton section="projects" accent="#f43f5e" className="self-start md:self-auto" />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-24">

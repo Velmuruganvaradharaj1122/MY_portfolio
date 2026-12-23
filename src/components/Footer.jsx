@@ -4,11 +4,11 @@ import { Github, Linkedin, Mail, Instagram, Heart } from "lucide-react";
 
 const Footer = () => {
   return (
-    <footer className="py-20 border-t border-gray-100 section-container">
+    <footer className="py-20 border-t border-[var(--border)] section-container">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-16">
         <div className="space-y-8">
           <div className="space-y-2">
-            <h2 className="text-6xl md:text-9xl font-black tracking-tighter uppercase leading-none">
+            <h2 className="text-6xl md:text-9xl font-black tracking-tighter uppercase leading-none text-[var(--text-primary)]">
               VELMURUGAN <br /> V.
             </h2>
             <p className="text-xl md:text-2xl text-[var(--text-secondary)] font-medium max-w-sm">
@@ -27,7 +27,7 @@ const Footer = () => {
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-black uppercase tracking-[0.3em] text-black hover:text-[var(--accent-primary)] transition-colors"
+                className="text-xs font-black uppercase tracking-[0.3em] text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors"
               >
                 {social.label}
               </a>

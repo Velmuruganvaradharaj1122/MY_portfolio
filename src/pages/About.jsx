@@ -3,31 +3,11 @@ import React, { useState } from "react";
 import { motion as Motion } from "framer-motion";
 import { GraduationCap, Award, Users, Code, Sparkles, ExternalLink, FileText, X } from "lucide-react";
 import profileImg from "../assets/p1.png";
+import Inspect3DButton from "../components/Inspect3DButton";
+import { clearHoverAccent, setHoverAccent } from "../three/sceneStore";
 
-// Import certificate images
-import imgHtmlCssJs from "../assets/certificates/images/HTML,CSS,JS.png";
-import imgJs from "../assets/certificates/images/JS.png";
-import imgMySql from "../assets/certificates/images/MySql.png";
-import imgReact from "../assets/certificates/images/React.js.png";
-import imgSql from "../assets/certificates/images/SQL.png";
-import imgUiux from "../assets/certificates/images/UIUX-Figma.png";
-
-// Import GUVI certificates
-import guvi1 from "../assets/certificates/guvi/GuviCertification - 0XvxL58Neocbw0ju.png";
-import guvi2 from "../assets/certificates/guvi/GuviCertification - 7FYM9OILVPBhvJgg.png";
-import guvi3 from "../assets/certificates/guvi/GuviCertification - EkVrBIV9lkYieIGm.png";
-import guvi4 from "../assets/certificates/guvi/GuviCertification - GfHtQMzcsCzeGWeo.png";
-import guvi5 from "../assets/certificates/guvi/GuviCertification - hKZexTm00Cp1lOEz.png";
-import guvi6 from "../assets/certificates/guvi/GuviCertification - lF0QwVESTgUtoS4O.png";
-import guvi7 from "../assets/certificates/guvi/GuviCertification - tdj3rFWDMLwDVMWa.png";
-
-// Import certificate PDFs
-import pdfHtmlCssJs from "../assets/certificates/Coursera(HTML,CSS,JS).pdf";
-import pdfMySql from "../assets/certificates/MySql for beginers.pdf";
-import pdfObjectDetection from "../assets/certificates/Obeject Dection web application.pdf";
-import pdfSql from "../assets/certificates/SQL certificate.pdf";
-import pdfJs from "../assets/certificates/js Practicals crash course.pdf";
-import pdfUiux from "../assets/certificates/ui&ux with figma.pdf";
+import { certificates } from "./certificateData";
+import CertificateDialog from "../components/CertificateDialog";
 
 const About = () => {
   const [showCert, setShowCert] = useState(false);
@@ -54,22 +34,6 @@ const About = () => {
     },
   ];
 
-  const certificates = [
-    { title: "HTML, CSS & JS", image: imgHtmlCssJs, file: pdfHtmlCssJs, provider: "Coursera" },
-    { title: "JavaScript Practical", image: imgJs, file: pdfJs, provider: "Crash Course" },
-    { title: "React.js Mastery", image: imgReact, provider: "Udemy" },
-    { title: "MySQL for Beginners", image: imgMySql, file: pdfMySql, provider: "Udemy" },
-    { title: "SQL Certification", image: imgSql, file: pdfSql, provider: "HackerRank" },
-    { title: "UI/UX Design with Figma", image: imgUiux, file: pdfUiux, provider: "Figma" },
-    { title: "Object Detection App", file: pdfObjectDetection, provider: "Project Cert" },
-    { title: "GUVI Certification 5", image: guvi5, provider: "GUVI" },
-    { title: "GUVI Certification 1", image: guvi1, provider: "GUVI" },
-    { title: "GUVI Certification 2", image: guvi2, provider: "GUVI" },
-    { title: "GUVI Certification 3", image: guvi3, provider: "GUVI" },
-    { title: "GUVI Certification 4", image: guvi4, provider: "GUVI" },
-    { title: "GUVI Certification 6", image: guvi6, provider: "GUVI" },
-    { title: "GUVI Certification 7", image: guvi7, provider: "GUVI" },
-  ];
 
   return (
     <section id="about" className="section-container min-h-screen flex flex-col justify-center">
@@ -87,7 +51,7 @@ const About = () => {
           className="lg:col-span-5"
         >
           <div className="relative">
-            <div className="aspect-[4/5] rounded-[48px] overflow-hidden border-[16px] border-white shadow-2xl">
+            <div className="aspect-[4/5] rounded-[48px] overflow-hidden border-[16px] border-[var(--surface-border)] shadow-2xl">
               <img
                 src={profileImg}
                 alt="Velmurugan V"
@@ -122,16 +86,21 @@ const About = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 py-4">
+          <div className="grid grid-cols-2 gap-6 py-4">
             {stats.map((stat, i) => (
-              <div key={i} className="border-t border-gray-200 pt-6 group">
+              <div
+                key={i}
+                onMouseEnter={() => setHoverAccent(i === 1 ? "#10b981" : "#6366f1", 0.85)}
+                onMouseLeave={clearHoverAccent}
+                className="card-interactive bg-[var(--surface-glass)] backdrop-blur-xl border border-[var(--surface-border)] rounded-3xl p-6 shadow-[var(--shadow-card)] group"
+              >
                 <div className="flex items-center gap-3 mb-1">
-                  <div className={`${stat.color} opacity-40 group-hover:opacity-100 transition-opacity`}>
+                  <div className={`${stat.color} opacity-60 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300`}>
                     {stat.icon}
                   </div>
-                  <div className={`text-3xl font-black ${stat.color}`}>{stat.value}</div>
+                  <div className={`text-3xl font-black ${stat.color} transition-transform duration-300 group-hover:translate-x-0.5`}>{stat.value}</div>
                 </div>
-                <div className="text-xs font-bold uppercase tracking-widest text-gray-600 ml-9">{stat.label}</div>
+                <div className="text-xs font-bold uppercase tracking-widest text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors duration-300 ml-9">{stat.label}</div>
               </div>
             ))}
           </div>
@@ -141,28 +110,38 @@ const About = () => {
             <div className="flex flex-wrap gap-4">
               <button
                 onClick={() => setShowCert(true)}
-                className="px-10 py-5 bg-[var(--text-primary)] hover:bg-[var(--accent-primary)] text-white font-bold rounded-full shadow-2xl shadow-black/10 transition-all flex items-center gap-3 group"
+                onMouseEnter={() => setHoverAccent("#6366f1", 0.9)}
+                onMouseLeave={clearHoverAccent}
+                className="px-10 py-5 bg-[var(--text-primary)] hover:bg-[var(--accent-primary)] text-[var(--bg-primary)] hover:text-white font-bold rounded-full shadow-[var(--shadow-card)] transition-all flex items-center gap-3 group"
               >
                 View My Certificates
-                <Award className="w-5 h-5 text-gray-400 group-hover:text-white transition-colors" />
+                <Award className="w-5 h-5 opacity-70 group-hover:opacity-100 transition-opacity" />
               </button>
               <a
                 href="#contact"
-                className="px-10 py-5 border-2 border-gray-200 text-[var(--text-primary)] font-bold rounded-full hover:border-[var(--accent-secondary)] hover:text-[var(--accent-secondary)] transition-all flex items-center gap-2"
+                onMouseEnter={() => setHoverAccent("#f43f5e", 0.9)}
+                onMouseLeave={clearHoverAccent}
+                className="px-10 py-5 bg-[var(--surface-glass)] backdrop-blur-xl border border-[var(--surface-border)] shadow-[var(--shadow-card)] text-[var(--text-primary)] font-bold rounded-full hover:border-[var(--accent-secondary)] hover:text-[var(--accent-secondary)] transition-all flex items-center gap-2"
               >
                 Connect With Me <ExternalLink size={16} />
               </a>
+              <Inspect3DButton section="about" accent="#6366f1" />
             </div>
 
-            {/* Minimal Education List */}
-            <div className="pt-8 space-y-6">
+            {/* Education Cards */}
+            <div className="pt-4 space-y-4">
               {education.map((edu, i) => (
-                <div key={i} className="flex justify-between items-start gap-4">
+                <div
+                  key={i}
+                  onMouseEnter={() => setHoverAccent(i === 0 ? "#6366f1" : "#f43f5e", 0.8)}
+                  onMouseLeave={clearHoverAccent}
+                  className="card-interactive group flex justify-between items-start gap-4 bg-[var(--surface-glass)] backdrop-blur-xl border border-[var(--surface-border)] shadow-[var(--shadow-card)] rounded-2xl p-5"
+                >
                   <div>
-                    <h4 className="text-lg font-black text-[var(--text-primary)] uppercase tracking-tight">{edu.degree}</h4>
-                    <p className="text-sm font-bold text-gray-600 uppercase tracking-widest">{edu.institution}</p>
+                    <h4 className="text-lg font-black text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors duration-300 uppercase tracking-tight">{edu.degree}</h4>
+                    <p className="text-sm font-bold text-[var(--text-muted)] uppercase tracking-widest">{edu.institution}</p>
                   </div>
-                  <div className="text-sm font-black text-[var(--text-primary)] bg-gray-100 px-3 py-1 rounded-full whitespace-nowrap">
+                  <div className="text-sm font-black text-[var(--text-primary)] bg-[var(--surface-pill)] border border-[var(--border)] group-hover:bg-[var(--accent-primary)] group-hover:text-white group-hover:border-transparent transition-colors duration-300 px-3 py-1 rounded-full whitespace-nowrap">
                     {edu.year}
                   </div>
                 </div>
@@ -174,10 +153,11 @@ const About = () => {
 
       {/* Certificates Modal */}
       {showCert && (
-        <div className="fixed inset-0 z-[100] bg-white flex flex-col p-6 md:p-12 overflow-y-auto animate-in fade-in slide-in-from-bottom-10 duration-500">
+        <CertificateDialog onClose={() => setShowCert(false)} className="fixed inset-0 z-[100] bg-[var(--bg-primary)] text-[var(--text-primary)] flex flex-col p-6 md:p-12 overflow-y-auto animate-in fade-in slide-in-from-bottom-10 duration-500">
           <button
+            aria-label="Close certificates"
             onClick={() => setShowCert(false)}
-            className="absolute top-8 right-8 text-[var(--text-primary)] p-4 hover:bg-gray-100 rounded-full transition-all"
+            className="absolute top-8 right-8 text-[var(--text-primary)] p-4 hover:bg-[var(--surface-pill)] rounded-full transition-all"
           >
             <X size={32} />
           </button>
@@ -200,7 +180,7 @@ const About = () => {
                   transition={{ delay: idx * 0.05 }}
                   className="group"
                 >
-                  <div className="aspect-video rounded-3xl overflow-hidden border border-gray-100 bg-gray-50 mb-6 relative">
+                  <div className="aspect-video rounded-3xl overflow-hidden border border-[var(--border)] bg-[var(--surface-subtle)] mb-6 relative">
                     {cert.image && (
                       <img
                         src={cert.image}
@@ -208,8 +188,9 @@ const About = () => {
                         className="w-full h-full object-cover transition-all duration-700"
                       />
                     )}
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
+                    <div className="absolute inset-0 bg-black/40 opacity-100 [@media(hover:hover)]:opacity-0 group-hover:!opacity-100 focus-within:!opacity-100 transition-opacity flex items-center justify-center gap-4">
                       <button
+                        aria-label={`Preview ${cert.title}`}
                         onClick={() => setSelectedImage(cert.image)}
                         className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-black"
                       >
@@ -218,13 +199,13 @@ const About = () => {
                     </div>
                   </div>
                   <div>
-                    <span className="text-[10px] font-black uppercase tracking-[0.3em] text-black">{cert.provider}</span>
+                    <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[var(--text-muted)]">{cert.provider}</span>
                     <h4 className="text-xl font-black text-[var(--text-primary)] uppercase tracking-tight mt-1">{cert.title}</h4>
                     {cert.file && (
                       <a
                         href={cert.file}
                         target="_blank" rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 mt-4 text-xs font-bold uppercase tracking-widest text-black underline underline-offset-4"
+                        className="inline-flex items-center gap-2 mt-4 text-xs font-bold uppercase tracking-widest text-[var(--text-primary)] underline underline-offset-4"
                       >
                         View PDF <FileText size={14} />
                       </a>
@@ -234,16 +215,17 @@ const About = () => {
               ))}
             </div>
           </div>
-        </div>
+        </CertificateDialog>
       )}
 
       {/* Full-size Image Preview */}
       {selectedImage && (
-        <div
+        <CertificateDialog onClose={() => setSelectedImage(null)}
           className="fixed inset-0 z-[110] bg-black/95 backdrop-blur-xl flex items-center justify-center p-4 cursor-zoom-out"
           onClick={() => setSelectedImage(null)}
         >
           <button
+            aria-label="Close preview"
             className="absolute top-10 right-10 text-white p-2"
             onClick={() => setSelectedImage(null)}
           >
@@ -254,7 +236,7 @@ const About = () => {
             alt="Certificate Preview"
             className="max-w-full max-h-[85vh] object-contain rounded-3xl shadow-2xl border-8 border-white animate-in zoom-in-95 duration-500"
           />
-        </div>
+        </CertificateDialog>
       )}
     </section>
   );
