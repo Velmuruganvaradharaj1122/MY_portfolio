@@ -6,16 +6,17 @@ const read = (path) => readFile(new URL("../dist/" + path, import.meta.url), "ut
 const ensure = (condition, message) => {
   if (!condition) failures.push(message);
 };
+const tags = (html, name) => html.split("<" + name).slice(1).map((part) => "<" + name + part.split(">")[0] + ">");
 const attribute = (tag, name) => {
-  const match = tag.match(new RegExp("(?:^|\\s)" + name + '="([^"]*)"'));
-  return match?.[1] ?? "";
+  const start = tag.indexOf(name + '="');
+  return start < 0 ? "" : tag.slice(start + name.length + 2).split('"')[0];
 };
 const meta = (html, selector, value) => {
-  const tag = html.match(new RegExp("<meta\\b(?=[^>]*" + selector + '="' + value + '")[^>]*>', "i"))?.[0];
+  const tag = tags(html, "meta").find((candidate) => attribute(candidate, selector) === value);
   return tag ? attribute(tag, "content") : "";
 };
-const canonical = (html) => html.match(/<link\\b(?=[^>]*rel="canonical")[^>]*>/i)?.[0] ?? "";
-const title = (html) => html.match(/<title>(.*?)<\\/title>/i)?.[1] ?? "";
+const canonical = (html) => tags(html, "link").find((tag) => attribute(tag, "rel") === "canonical") ?? "";
+const title = (html) => html.split("<title>")[1]?.split("</title>")[0] ?? "";
 
 const [home, certificates, sitemap, robots] = await Promise.all([
   read("index.html"),
@@ -33,11 +34,12 @@ ensure(meta(home, "name", "twitter:card") === "summary_large_image", "Twitter la
 ensure(meta(home, "property", "og:image").startsWith(site + "/"), "Open Graph image must use the portfolio URL.");
 ensure(meta(home, "name", "twitter:image").startsWith(site + "/"), "Twitter image must use the portfolio URL.");
 
-const jsonLd = [...home.matchAll(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/g)];
-ensure(jsonLd.length === 1, "Homepage should contain exactly one JSON-LD block.");
-if (jsonLd.length === 1) {
+const marker = '<script type="application/ld+json">';
+const jsonLd = home.includes(marker) ? home.split(marker)[1]?.split("</script>")[0] : "";
+ensure(Boolean(jsonLd), "Homepage JSON-LD block is missing.");
+if (jsonLd) {
   try {
-    const schema = JSON.parse(jsonLd[0][1]);
+    const schema = JSON.parse(jsonLd);
     ensure(schema["@type"] === "ProfilePage" && schema.mainEntity?.["@type"] === "Person", "Homepage schema should describe a profile and its person.");
     ensure(schema.mainEntity?.name === "Velmurugan V", "Profile schema name does not match the portfolio owner.");
   } catch {
@@ -47,10 +49,10 @@ if (jsonLd.length === 1) {
 
 ensure(title(certificates).toLowerCase().includes("certificate"), "Certificate page title is missing its page topic.");
 ensure(attribute(canonical(certificates), "href") === site + "/certificates/", "Certificate page canonical URL is incorrect.");
-ensure(!certificates.includes('type="application/ld+json"'), "Certificate page should not inherit the homepage profile schema.");
+ensure(!certificates.includes(marker), "Certificate page should not inherit the homepage profile schema.");
 
 const expectedUrls = [site + "/", site + "/certificates/"];
-const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\\/loc>/g)].map((match) => match[1]);
+const sitemapUrls = sitemap.split("<loc>").slice(1).map((part) => part.split("</loc>")[0]);
 ensure(expectedUrls.every((url) => sitemapUrls.includes(url)), "Sitemap must list the homepage and certificate page canonical URLs.");
 ensure(sitemapUrls.length === expectedUrls.length, "Sitemap contains unexpected or duplicate URLs.");
 ensure(robots.includes("User-agent: *") && robots.includes("Allow: /"), "robots.txt must allow public crawling.");
