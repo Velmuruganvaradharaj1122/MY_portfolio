@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://velmuruganvaradharaj1122.github.io/MY_portfolio/sitemap.xml
