@@ -1,6 +1,6 @@
 // src/components/Footer.jsx
 import React from "react";
-import { Github, Linkedin, Mail, Instagram, Heart } from "lucide-react";
+import { Github, Mail, Instagram, Heart } from "lucide-react";
 
 const Footer = () => {
   return (
@@ -19,7 +19,6 @@ const Footer = () => {
           <div className="flex flex-wrap gap-8">
             {[
               { label: "Github", href: "https://github.com/Velmuruganvaradharaj1122" },
-              { label: "LinkedIn", href: "https://www.linkedin.com/in/velmuruganv11/" },
               { label: "Email", href: "mailto:velmuruganvaradharaj@gmail.com" },
             ].map((social, i) => (
               <a
