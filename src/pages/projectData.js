@@ -43,7 +43,7 @@ const entries = [
     scope: "The dataset represents historical sales in Ames, Iowa. Estimates are specific to that market and time period."
   },
   {
-    name: "CodeLens", category: "Developer tools", image: "codelens",
+    name: "CodeLens", demo: "CodeLens/", category: "Developer tools", image: "codelens",
     steps: ["Python code", "AST analysis", "Readability feedback"],
     lead: "Review Python readability by parsing source code without executing it.",
     stack: ["Python", "AST", "FastAPI", "Random forest"],
