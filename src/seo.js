@@ -1,6 +1,6 @@
 export const homeSEO = {
   "title": "Velmurugan V | Full-Stack Developer & SEO Specialist",
-  "description": "Explore Velmurugan V’s interactive portfolio, MERN stack projects, software engineering experience at Walkaroo International, technical skills and professional certifications.",
+  "description": "Explore Velmurugan V’s AI and software engineering projects, including face recognition, document workflows, SMS spam detection, Python tools and interactive 3D applications.",
   "url": "https://velmuruganvaradharaj1122.github.io/MY_portfolio/"
 };
 
