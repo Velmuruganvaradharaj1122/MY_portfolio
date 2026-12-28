@@ -19,6 +19,7 @@ const Footer = () => {
           <div className="flex flex-wrap gap-8">
             {[
               { label: "Github", href: "https://github.com/Velmuruganvaradharaj1122" },
+              { label: "LinkedIn", href: "https://www.linkedin.com/in/velmuruganv11/" },
               { label: "Email", href: "mailto:velmuruganvaradharaj@gmail.com" },
             ].map((social, i) => (
               <a
