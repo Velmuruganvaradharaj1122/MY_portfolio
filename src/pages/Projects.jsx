@@ -6,6 +6,23 @@ import { categories, githubProfile, projects } from "./projectData";
 import "./projects.css";
 
 function Preview({ project }) {
+  if (project.live) {
+    return (
+      <div className="lab-live-preview">
+        {project.preview && (
+          <img src={project.preview} alt="" aria-hidden="true"
+            loading="lazy" decoding="async" width="1180" height="780" />
+        )}
+        <iframe src={project.live} title={project.name + " live project preview"}
+          loading="lazy" referrerPolicy="strict-origin-when-cross-origin"
+          sandbox="allow-scripts allow-forms allow-popups" />
+        <a className="lab-preview-open" href={project.live} target="_blank" rel="noopener noreferrer">
+          Open live preview <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
+      </div>
+    );
+  }
+
   if (project.preview) {
     return (
       <img src={project.preview} alt={project.name + " application preview"}
