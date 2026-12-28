@@ -23,7 +23,7 @@ const entries = [
     scope: "The current implementation focuses on document processing and workflow automation. Generative AI is a future extension."
   },
   {
-    name: "SpamShield", category: "NLP", image: "spamshield",
+    name: "SpamShield", repo: "SpamShield", demo: "SpamShield/", category: "NLP", image: "spamshield",
     steps: ["SMS text", "TF-IDF features", "Spam or ham"],
     lead: "Check an incoming SMS for spam using a model trained on public messages.",
     stack: ["Python", "FastAPI", "TF-IDF", "Logistic regression"],
