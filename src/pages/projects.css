@@ -146,3 +146,49 @@
 @media (min-width: 1121px) {
   .lab-card:nth-child(-n+2) .lab-step { padding-inline: .5rem; }
 }
+.lab-live-preview {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1180 / 780;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  border: 1px solid var(--surface-border);
+  background: var(--surface-subtle);
+}
+.lab-live-preview > img,
+.lab-live-preview > iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.lab-live-preview > img { object-fit: cover; object-position: top; z-index: -1; }
+.lab-live-preview > iframe { background: var(--surface-subtle); }
+.lab-preview-open {
+  position: absolute;
+  z-index: 1;
+  right: .65rem;
+  top: .65rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 36px;
+  padding: .4rem .65rem;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 999px;
+  background: rgb(12 16 25 / 84%);
+  color: white;
+  font-size: .75rem;
+  font-weight: 750;
+  backdrop-filter: blur(12px);
+}
+.lab-preview-open:hover { background: rgb(12 16 25 / 96%); }
+.lab-preview-open:focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 3px; }
+.lab-dialog .lab-live-preview { aspect-ratio: 16 / 10; }
+@media (max-width: 680px) {
+  .lab-preview-open { right: .45rem; top: .45rem; min-height: 34px; }
+}
