@@ -66,6 +66,7 @@ const Contact = () => {
 
           <div className="space-y-0">
             <InfoLine label="Email" value="velmuruganvaradharaj@gmail.com" href="mailto:velmuruganvaradharaj@gmail.com" icon={Mail} />
+            <InfoLine label="LinkedIn" value="linkedin.com/in/velmuruganv11" href="https://www.linkedin.com/in/velmuruganv11/" />
             <InfoLine label="Phone" value="+91 70927 43351" href="tel:+917092743351" icon={Phone} />
             <InfoLine label="Location" value="Coimbatore, IN" href="https://www.google.com/maps/search/?api=1&query=Coimbatore%2C%20India" icon={MapPin} />
           </div>
