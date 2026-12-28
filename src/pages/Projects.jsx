@@ -15,7 +15,7 @@ function Preview({ project }) {
         )}
         <iframe src={project.live} title={project.name + " live project preview"}
           loading="lazy" referrerPolicy="strict-origin-when-cross-origin"
-          sandbox="allow-scripts allow-forms allow-popups" />
+          sandbox="allow-scripts allow-same-origin allow-forms allow-popups" />
         <a className="lab-preview-open" href={project.live} target="_blank" rel="noopener noreferrer">
           Open live preview <ArrowUpRight size={14} aria-hidden="true" />
         </a>
