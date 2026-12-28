@@ -6,9 +6,26 @@ import { categories, githubProfile, projects } from "./projectData";
 import "./projects.css";
 
 function Preview({ project }) {
+  const livePreview = useRef(null);
+
+  useEffect(() => {
+    const container = livePreview.current;
+    if (!container || !project.live) return undefined;
+
+    const frame = container.querySelector("iframe");
+    const resize = () => {
+      frame.style.transform = "scale(" + container.clientWidth / 1180 + ")";
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(container);
+    resize();
+
+    return () => observer.disconnect();
+  }, [project.live]);
+
   if (project.live) {
     return (
-      <div className="lab-live-preview">
+      <div ref={livePreview} className="lab-live-preview">
         {project.preview && (
           <img src={project.preview} alt="" aria-hidden="true"
             loading="lazy" decoding="async" width="1180" height="780" />
