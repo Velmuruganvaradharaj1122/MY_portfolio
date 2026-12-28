@@ -33,7 +33,7 @@ const entries = [
     scope: "The result measures a single historical split. New spam patterns can change performance, and overall accuracy can hide missed spam."
   },
   {
-    name: "HouseSense", category: "Predictive ML", image: "housesense",
+    name: "HouseSense", repo: "HouseSense", demo: "HouseSense/", category: "Predictive ML", image: "housesense",
     steps: ["Home features", "Random forest", "Sale price"],
     lead: "Estimate historical home sale prices from four property features.",
     stack: ["Python", "FastAPI", "Random forest", "scikit-learn"],
