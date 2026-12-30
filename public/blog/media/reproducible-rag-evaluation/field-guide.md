@@ -11,7 +11,7 @@ Lab Notes · DocNexa
 
 ## Exercise
 
-Run the companion with Python 3. Add new supported and unsupported policy questions, then test whether the frozen vocabulary and evidence annotations still work.
+Run the Python companion to reproduce both sets and inspect each rank and decision. Try another document collection with the same frozen rules and log unsupported qualifiers separately.
 
 ```text
 Same four synthetic questions
@@ -21,6 +21,12 @@ Correct abstentions:    0/1         → 1/1
 
 Travel approval paraphrase: p2 (invoice retention) → p1 (travel approval)
 Meal allowance: p1 (no allowance stated) → abstain
+
+Ten new questions · same corpus, frozen rules
+                           Token overlap   Evidence gate
+Hit@1                          4/5             5/5
+Correct evidence               4/5             3/5
+Correct abstentions            0/5             3/5
 ```
 
 ## Review checklist

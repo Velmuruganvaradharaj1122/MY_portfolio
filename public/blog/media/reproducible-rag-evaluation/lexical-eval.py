@@ -13,6 +13,21 @@ QUESTIONS = (
     ("What is the travel meal allowance?", None),
 )
 
+# New questions on the same corpus. The alias map and evidence gate were
+# frozen before evaluating these labels. They are not used at prediction time.
+HOLDOUT = (
+    ("Who approves a travel request?", "p1"),
+    ("Who gives permission for business trips?", "p1"),
+    ("How long should we archive a signed invoice?", "p2"),
+    ("What is the retention period for signed invoices?", "p2"),
+    ("How long does a replacement badge take?", "p3"),
+    ("Who besides the manager approves travel?", None),
+    ("How long do we archive unsigned invoices?", None),
+    ("When are travel meals reimbursed?", None),
+    ("Who approves invoice deletion?", None),
+    ("What is the badge replacement fee?", None),
+)
+
 # These deliberately small vocabularies model the policy domain of the fixture.
 ALIASES = {
     "authorize": "approve",
@@ -65,11 +80,11 @@ def supported_passage(question, ranked):
     return None
 
 
-def report(name, improved):
+def report(name, improved, questions=QUESTIONS):
     hits = supported_answers = answerable = abstentions = unanswerable = 0
     results = []
     print(f"\n{name}")
-    for question, expected in QUESTIONS:
+    for question, expected in questions:
         ranked = rank(question, concepts if improved else tokens)
         selected = supported_passage(question, ranked) if improved else ranked[0]
         results.append((ranked[0], selected))
@@ -101,3 +116,6 @@ if __name__ == "__main__":
         ("Who must approve travel and invoices?", None),  # multiple subjects
     ]:
         assert supported_passage(question, rank(question, concepts)) == expected
+
+    report("New questions: token-overlap baseline", improved=False, questions=HOLDOUT)
+    report("New questions: frozen evidence gate", improved=True, questions=HOLDOUT)
