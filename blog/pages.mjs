@@ -40,6 +40,11 @@ function page({ base, path, title, description, image, body, article = false }) 
 </html>`;
 }
 
+function readingTime(post) {
+  const words = [post.desc, ...post.sections.flat(), post.note].join(" ").trim().split(/\s+/).length;
+  return Math.max(1, Math.ceil(words / 190)) + " min read";
+}
+
 function article(post, base) {
   const media = base + asset(post, "");
   const screenshotAlt = {
@@ -74,11 +79,11 @@ function article(post, base) {
     image: asset(post, "poster.png"), article: true,
     body: `<article>
 <header class="intro article-intro"><a class="back-link" href="${base}blog/">← All Lab Notes</a><p class="topic">${escape(post.topic)} · ${escape(post.project)}</p>
-<h1>${escape(post.title)}</h1><p class="lede">${escape(post.desc)}</p><p class="byline">By Velmurugan V</p></header>
+<h1>${escape(post.title)}</h1><p class="lede">${escape(post.desc)}</p><p class="byline">Velmurugan V <span>·</span> ${readingTime(post)}</p></header>
 <img class="banner" src="${media}banner.webp" width="1200" height="420" alt="">
 <div class="reading-layout">
 <aside class="reading-nav"><nav aria-label="On this page"><strong>On this page</strong>
-<a href="#workflow">Workflow</a><a href="#example">Worked example</a><a href="#references">References</a><a href="#downloads">Downloads</a>
+<a href="#overview">Overview</a><a href="#workflow">Workflow</a><a href="#example">Worked example</a><a href="#references">References</a><a href="#downloads">Downloads</a>
 </nav></aside>
 <div class="prose">
 <section id="workflow"><h2>Engineering workflow</h2>
@@ -86,7 +91,7 @@ function article(post, base) {
 <figcaption>Workflow steps in order.</figcaption></figure><ol class="steps">${workflow}</ol></section>
 ${sections}
 ${screenshot}
-<section id="example"><h2>Worked example</h2>${illustration}<pre><code>${escape(post.example)}</code></pre></section>
+<section id="example"><h2>Worked example</h2>${illustration}<pre><code>${escape(post.example)}</code></pre><div class="try-it"><h3>Try it yourself</h3><p>${escape(post.note)}</p></div></section>
 ${post.demo ? `<p><a href="${post.demo}">Try the live ${escape(post.project)} demo</a></p>` : ""}
 <section id="references"><h2>Research and references</h2><ul class="refs">${sources}</ul></section>
 <section id="downloads" class="downloads"><h2>Downloads</h2><ul>
@@ -103,14 +108,15 @@ ${relatedLinks ? `<section><h2>Related Lab Notes</h2><ul>${relatedLinks}</ul></s
 function pages(base) {
   const cards = collection => collection.map(post => `<li class="article-card" data-topic="${escape(post.topic)}">
 <a class="article-link" href="${base + articlePath(post)}">
+<img class="card-art" src="${base + asset(post, "banner.webp")}" width="1200" height="420" alt="" loading="lazy">
 <div class="card-copy"><p class="topic">${escape(post.topic)} <span>${escape(post.project)}</span></p>
 <h3>${escape(post.title)}</h3><p>${escape(post.desc)}</p></div>
-<span class="read-link" aria-hidden="true">↗</span></a></li>`).join("");
+<span class="card-meta">${readingTime(post)} <span aria-hidden="true">↗</span></span></a></li>`).join("");
   const featured = posts.find(post => post.slug === "reproducible-rag-evaluation");
   const description = "Technical case studies and practical workflows from the AI & Software Engineering Lab.";
   const topics = [...new Set(posts.map(post => post.topic))].sort();
   const index = page({ base, path: "blog/", title: "Lab Notes", description, image: asset(featured, "poster.png"),
-    body: `<header class="intro index-intro"><h1>Lab Notes</h1><p class="lede">${escape(description)}</p></header>
+    body: `<header class="intro index-intro"><h1>Lab Notes</h1><div><p class="lede">${escape(description)}</p><a class="index-jump" href="#library-title">Browse all ${posts.length} studies <span aria-hidden="true">↓</span></a></div></header>
 <section class="feature" aria-labelledby="featured-title">
 <div class="feature-copy"><p class="topic">Featured study <span>${escape(featured.project)}</span></p>
 <h2 id="featured-title">${escape(featured.title)}</h2><p>${escape(featured.desc)}</p>

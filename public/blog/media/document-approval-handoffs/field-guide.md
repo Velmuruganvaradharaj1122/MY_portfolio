@@ -30,4 +30,6 @@ Reviewer B reviews r8 → one committed decision for r8
 - [Django · Database transactions](https://docs.djangoproject.com/en/stable/topics/db/transactions/) — Covers atomic writes and callbacks that run after successful commit.
 - [Django · select_for_update](https://docs.djangoproject.com/en/stable/ref/models/querysets/#select-for-update) — Documents row locking and database-specific behavior.
 
+- [Stripe Engineering · Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency) — Shows how idempotency keys make retries predictable. In the DocNexa exercise, reuse the key for an identical approval request and verify that the original decision and single audit entry survive the retry.
+
 Original companion materials are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

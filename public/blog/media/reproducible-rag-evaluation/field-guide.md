@@ -30,4 +30,6 @@ Top passage mentions travel approval, but provides no allowance.
 - [Lewis et al. (2020) · Retrieval-Augmented Generation](https://arxiv.org/abs/2005.11401) — Introduces a research architecture that combines retrieval with generation.
 - [Thakur et al. (2021) · BEIR](https://arxiv.org/abs/2104.08663) — Benchmarks retrieval across tasks and provides context for establishing lexical baselines.
 
+- [GitHub Engineering · Improving GitHub code search](https://github.blog/engineering/improving-github-code-search/) — Offers a production example of a specialized search system. For this document experiment, use the public example to frame ranking as an engineering decision and evaluate the chosen ranker against your own labeled passages.
+
 Original companion materials are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
