@@ -5,6 +5,13 @@ import Inspect3DButton from "../components/Inspect3DButton";
 import { categories, githubProfile, projects } from "./projectData";
 import "./projects.css";
 
+const articles = {
+  CodeLens: "reviewing-python-without-running-it",
+  SpamShield: "spam-classifier-thresholds",
+  DocNexa: "scanned-pdf-to-human-approval",
+  HouseSense: "four-features-home-sale-price",
+};
+
 function Preview({ project }) {
   const livePreview = useRef(null);
 
@@ -66,6 +73,7 @@ function Preview({ project }) {
 }
 
 function SourceLinks({ project }) {
+  const article = articles[project.name];
   return (
     <>
       <a className="lab-link" href={project.github} target="_blank" rel="noopener noreferrer"
@@ -76,6 +84,12 @@ function SourceLinks({ project }) {
         <a className="lab-link" href={project.live} target="_blank" rel="noopener noreferrer"
           aria-label={"Live demo of " + project.name}>
           Live demo <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      )}
+      {article && (
+        <a className="lab-link" href={import.meta.env.BASE_URL + "blog/" + article + "/"}
+          aria-label={"Read the Lab Notes article for " + project.name}>
+          Read article <ArrowRight size={15} aria-hidden="true" />
         </a>
       )}
     </>

@@ -1,0 +1,9 @@
+SYNTHETIC REVIEW FIXTURE
+Invoice INV-1048  |  Revision 3
+From Example Office Supply
+4 notebooks at 60.00 INR each
+Total due 240.00 INR
+
+Candidate OCR: INV-1O48; total 240.00 INR
+Exercise: compare against the source line, correct the ID, record the revision
+and decision, then simulate a new revision arriving before approval.

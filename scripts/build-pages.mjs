@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { certificatesSEO } from "../src/seo.js";
+import { blogPaths } from "../blog/pages.mjs";
 
 const index = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");
 const escape = (value) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
@@ -19,3 +20,9 @@ const certificateHtml = index
 const certificatesDirectory = new URL("../dist/certificates/", import.meta.url);
 await mkdir(certificatesDirectory, { recursive: true });
 await writeFile(new URL("index.html", certificatesDirectory), certificateHtml);
+
+const sitemap = new URL("../dist/sitemap.xml", import.meta.url);
+const sitemapXml = await readFile(sitemap, "utf8");
+const siteRoot = new URL("../", certificatesSEO.url).href;
+const blogEntries = blogPaths.map(path => "  <url><loc>" + siteRoot + path + "</loc></url>").join("\n");
+await writeFile(sitemap, sitemapXml.replace("</urlset>", blogEntries + "\n</urlset>"));

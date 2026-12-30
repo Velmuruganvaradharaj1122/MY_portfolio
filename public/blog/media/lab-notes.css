@@ -1,0 +1,34 @@
+:root { font-family: system-ui, sans-serif; color-scheme: dark; color: #f4f3ff; background: #11121c; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #c3ccff; text-underline-offset: .22em; }
+a:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
+.skip { position: absolute; left: 1rem; top: 1rem; transform: translateY(-200%); padding: .6rem 1rem; background: #11121c; z-index: 1; }
+.skip:focus { transform: none; }
+.site-header, footer { border-bottom: 1px solid #363749; }
+.site-header nav, main, footer { max-width: 70rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 3rem); }
+nav { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; min-height: 4.5rem; }
+nav a:first-child { margin-inline-end: auto; font-weight: 800; color: inherit; }
+main { padding-block: clamp(2rem, 7vw, 5rem); }
+.intro { max-width: 52rem; margin-bottom: 2rem; }
+h1, h2 { line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 7vw, 5.3rem); letter-spacing: -.055em; margin: .22em 0; }
+h2 { font-size: clamp(1.4rem, 4vw, 2rem); margin: 0 0 .6em; }
+p, li { line-height: 1.65; }
+.lede { font-size: clamp(1.1rem, 3vw, 1.4rem); color: #d6d6e8; }
+.topic { color: #bcc6ff; font-size: .86rem; font-weight: 700; letter-spacing: .075em; text-transform: uppercase; }
+img { display: block; max-width: 100%; height: auto; }
+.banner, figure img { width: 100%; border-radius: .85rem; }
+.prose { max-width: 49rem; margin-inline: auto; padding-top: 1rem; font-size: 1.06rem; overflow-wrap: anywhere; }
+.prose section { margin-block: 2.5rem; }
+figure { margin: 0; }
+figcaption, footer { color: #d6d6e8; }
+figcaption { margin-top: .5rem; font-size: .9rem; }
+.steps { padding-inline-start: 1.5rem; }
+pre { overflow: auto; white-space: pre-wrap; padding: 1rem; background: #1e2032; border-radius: .6rem; }
+.refs p { margin-block: .25rem 1rem; }
+.cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.cards li { background: #1b1d2c; border: 1px solid #393b50; border-radius: .85rem; overflow: hidden; }
+.cards div { padding: 1rem 1.25rem; }
+footer { border-bottom: 0; border-top: 1px solid #363749; padding-block: 1.25rem; }
+@media (max-width: 42rem) { .cards { grid-template-columns: 1fr; } }

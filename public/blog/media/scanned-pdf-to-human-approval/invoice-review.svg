@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="325" viewBox="0 0 840 325">
+  <rect width="840" height="325" rx="18" fill="#191d2d"/>
+  <rect x="28" y="28" width="380" height="269" rx="13" fill="#f8f1e5"/>
+  <g font-family="system-ui,sans-serif" fill="#242233">
+    <text x="56" y="77" font-size="22" font-weight="700">Source document · Revision 3</text>
+    <rect x="51" y="100" width="330" height="54" rx="7" fill="#ffe0a3"/>
+    <text x="66" y="135" font-size="25">Invoice INV-1048</text>
+    <text x="56" y="197" font-size="22">4 notebooks × 60.00 INR</text>
+    <text x="56" y="249" font-size="22" font-weight="700">Total due 240.00 INR</text>
+  </g>
+  <rect x="431" y="28" width="381" height="269" rx="13" fill="#272b42" stroke="#ffc584"/>
+  <g font-family="system-ui,sans-serif" fill="#f5f3ff">
+    <text x="457" y="77" font-size="22" font-weight="700">Candidate OCR</text>
+    <text x="457" y="135" font-size="25">Invoice INV-1<tspan fill="#ffc584" font-weight="700">O</tspan>48</text>
+    <text x="457" y="197" font-size="22">Confirm the highlighted character.</text>
+    <text x="457" y="249" font-size="22" font-weight="700">Total due 240.00 INR</text>
+  </g>
+</svg>

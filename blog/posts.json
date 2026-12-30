@@ -1,0 +1,206 @@
+[
+  {
+    "slug": "reviewing-python-without-running-it",
+    "project": "CodeLens",
+    "topic": "Developer tools",
+    "short": "Read Python as a tree",
+    "color": "#aab6ff",
+    "title": "Reviewing Python Without Running It",
+    "desc": "Use Python syntax trees to surface readability signals and turn them into review prompts.",
+    "steps": [
+      "Paste source",
+      "Parse Python",
+      "Walk the tree",
+      "Report review prompts"
+    ],
+    "sources": [
+      [
+        "Python documentation · ast",
+        "https://docs.python.org/3/library/ast.html",
+        "Defines the node types and traversal functions used in a static scan."
+      ],
+      [
+        "Pyodide documentation · Web workers",
+        "https://pyodide.org/en/stable/usage/webworker.html",
+        "Explains how to keep Python runtime work off the page’s main thread."
+      ],
+      [
+        "Buse & Weimer (2010) · Learning a Metric for Code Readability",
+        "https://doi.org/10.1109/TSE.2009.70",
+        "Studies the relationship between code features and human readability judgments."
+      ]
+    ],
+    "sections": [
+      [
+        "What a parser can see",
+        "An abstract syntax tree (AST) turns source into nodes for functions, branches, expressions, and other language constructs. Counting an ast.If node is more reliable than searching for the word “if,” which can also occur inside comments and strings. Raw line length and indentation still come from the source text because an AST describes structure."
+      ],
+      [
+        "Case study · CodeLens",
+        "CodeLens combines structural and text features with a random forest trained on synthetic examples. Separate rules produce suggestions. The browser demo uses a Pyodide worker. It runs the analyzer while the submitted program is parsed as data. When parsing fails, return the syntax error and its location so the developer can fix the input."
+      ],
+      [
+        "Try the same signal two ways",
+        "The downloadable example parses a nested eligibility check and a guard-clause version. Both have two if statements, while their maximum nested-if depths are two and one respectively. That change is easy to recognize in the tree. Whether the rewrite reads better still depends on naming and the domain. A reviewer can ask whether the guard clauses reveal the two reasons for rejection."
+      ],
+      [
+        "Turn a count into a review action",
+        "Report the observed feature and, when available, its line number. Tie each rule to a suggestion a developer can accept or reject. Test strings containing the word “if,” invalid syntax, nested functions, and early returns. Large inputs can consume memory or time even in parsing, so an interactive tool should cap input size and handle worker failures."
+      ]
+    ],
+    "example": "def eligible(active, verified):\n    if active:\n        if verified:\n            return True\n    return False\n\n# Two branches, maximum nested-if depth: 2",
+    "note": "Test the same branch count with a guard clause and compare maximum depth. Then add a string containing 'if' and confirm it contributes no branch. Treat the score as a prompt for human review.",
+    "extra": "ast-example.py",
+    "extraLabel": "Python AST example",
+    "demo": "https://velmuruganvaradharaj1122.github.io/CodeLens/"
+  },
+  {
+    "slug": "spam-classifier-thresholds",
+    "project": "SpamShield",
+    "topic": "Applied machine learning",
+    "short": "What does a false alarm cost?",
+    "color": "#82e0bd",
+    "title": "When Spam Accuracy Hides Costly Mistakes",
+    "desc": "Read a confusion matrix and select an SMS spam threshold against the cost of false alarms.",
+    "steps": [
+      "Group duplicates",
+      "Train the pipeline",
+      "Tune on validation",
+      "Test once"
+    ],
+    "sources": [
+      [
+        "Almeida & Hidalgo (2011) · UCI SMS Spam Collection",
+        "https://doi.org/10.24432/C5CC84",
+        "Provides the historical labeled messages behind the project."
+      ],
+      [
+        "scikit-learn · Tuning the decision threshold",
+        "https://scikit-learn.org/stable/modules/classification_threshold.html",
+        "Explains scoring and cross-validated selection of a decision threshold."
+      ]
+    ],
+    "sections": [
+      [
+        "A score and an action are different",
+        "A classifier produces a score. The threshold decides when that score causes an alert or a block. Precision answers how often a flagged message is spam. Recall answers how much of the spam the system caught. Moving the threshold can change both, so a single accuracy number cannot tell a team which action is appropriate."
+      ],
+      [
+        "Case study · SpamShield",
+        "The portfolio records 97.67% accuracy on a holdout of 1,032 historical messages for a TF-IDF and logistic regression pipeline. That is one result from one split. To choose a threshold, collect predictions on validation data and count false positives and false negatives. Treat the historical evaluation separately from any results on messages that arrive later."
+      ],
+      [
+        "Work through a threshold decision",
+        "In the illustrative worksheet, a threshold of 0.50 produces 20 false positives and 10 false negatives. Raising it to 0.75 changes those counts to 5 and 25. Assigning costs of five units per false positive and one per missed spam gives totals of 110 and 50. A different cost ratio could favor the other threshold. These are synthetic counts used to demonstrate the calculation."
+      ],
+      [
+        "Make the evaluation repeatable",
+        "Deduplicate or group near-identical messages before splitting. Fit TF-IDF inside the training pipeline so it learns vocabulary from training data only. Tune on a validation set or cross-validation, then evaluate the chosen rule once on held-out data. Record dataset version, split seed, threshold and review policy. Review false positives separately for messages that would have mattered most to users."
+      ]
+    ],
+    "example": "Threshold    False positives    False negatives    Cost\n0.50         20                 10                 110\n0.75          5                 25                  50",
+    "note": "Use validation predictions with labels and compare thresholds using 5 × false positives + false negatives. Replace the example costs with values that reflect your product, then report test results separately.",
+    "extra": "threshold-worksheet.csv",
+    "extraLabel": "Illustrative threshold worksheet",
+    "demo": "https://velmuruganvaradharaj1122.github.io/SpamShield/"
+  },
+  {
+    "slug": "scanned-pdf-to-human-approval",
+    "project": "DocNexa",
+    "topic": "Document engineering",
+    "short": "Give the reviewer evidence",
+    "color": "#ffc584",
+    "title": "From Scanned PDF to Human Approval",
+    "desc": "Design a document workflow that places OCR output, source evidence, and revision history in the same review.",
+    "steps": [
+      "Upload scan",
+      "Extract text",
+      "Review source",
+      "Approve or return"
+    ],
+    "sources": [
+      [
+        "Xu et al. (2020) · LayoutLM",
+        "https://arxiv.org/abs/1912.13318",
+        "Shows how learned layout features and text can be combined to understand scanned documents."
+      ],
+      [
+        "Tesseract · Improving recognition quality",
+        "https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html",
+        "Documents input properties that can affect OCR, including skew and borders."
+      ]
+    ],
+    "sections": [
+      [
+        "Separate search from approval",
+        "A text index can help someone find a document even when OCR makes a mistake. An approval action has a different job. The reviewer needs to see which file revision is being approved and compare the extracted information with the scan. Keep a reference to the source page for fields used in a decision."
+      ],
+      [
+        "Case study · DocNexa",
+        "DocNexa combines document storage, searchable OCR text, revision history, and review actions in a React and Django prototype. A suggested extension adds field-level evidence to the review screen. LayoutLM offers research context for why position matters. For example, the number near “Total due” may matter more than an equally plausible number elsewhere on the same page."
+      ],
+      [
+        "Review a synthetic invoice",
+        "Suppose OCR reads invoice number INV-1048 as INV-1O48. Display the proposed value beside the relevant document region. The reviewer corrects it using the scan and saves the correction against that revision. A validation rule can flag an unexpected character where the issuer uses digits, while the original scan remains the authority for the correction."
+      ],
+      [
+        "Handle changes during review",
+        "Require the review action to include the revision it was based on. If the document has changed, reload the current revision and ask the reviewer to confirm it. Record the actor, timestamp, previous and next state, and the correction reason when appropriate. Evaluate this workflow on rotated pages, partial scans, missing fields and confusing characters before adding automation."
+      ]
+    ],
+    "example": "From OCR     INV-1O48\nFrom scan    INV-1048\nAction       Correct value on revision 3, then review",
+    "note": "Review the synthetic invoice. Verify the invoice ID and total against the scan, record any correction against the revision, and simulate a new upload just before approval.",
+    "extra": "synthetic-invoice.txt",
+    "extraLabel": "Synthetic invoice and review fixture"
+  },
+  {
+    "slug": "four-features-home-sale-price",
+    "project": "HouseSense",
+    "topic": "Applied machine learning",
+    "short": "Build a baseline first",
+    "color": "#f5a8bc",
+    "title": "What Can Four Features Tell You About a Home’s Sale Price?",
+    "desc": "Evaluate a historical home-price model against straightforward baselines using dollar-denominated error.",
+    "steps": [
+      "Freeze the split",
+      "Fit three models",
+      "Compare MAE",
+      "Inspect error bands"
+    ],
+    "sources": [
+      [
+        "De Cock (2011) · Ames, Iowa housing data",
+        "https://doi.org/10.1080/10691898.2011.11889627",
+        "Describes the Ames residential sales dataset and its historical setting."
+      ],
+      [
+        "scikit-learn · Mean absolute error",
+        "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.mean_absolute_error.html",
+        "Defines the nonnegative absolute-error metric used for model comparison."
+      ]
+    ],
+    "sections": [
+      [
+        "Define the experiment around four fields",
+        "HouseSense uses living area, overall quality, year built, and garage capacity. Keeping the inputs few makes the demo easy to use, while leaving out information such as location differences and renovation details. The Ames study describes historical sales from 2006 through 2010. A present-day appraisal would require current and local evidence."
+      ],
+      [
+        "Case study · HouseSense",
+        "The project records a mean absolute error (MAE) of about $21,668 on 292 held-out sales. MAE is the average absolute difference between predicted and recorded price. It summarizes the holdout in dollars. Individual errors can be much larger, and MAE alone cannot show whether the model usually overestimates or underestimates certain homes."
+      ],
+      [
+        "Compare a median, a line, and a forest",
+        "Predict the training-set median as a baseline for absolute error. Then fit a linear model and a random forest using the same four fields, split, and preprocessing rules. Compare results on identical held-out rows. As a worked example, absolute errors of $5,000, $10,000 and $15,000 give an MAE of $10,000. The three rows in the companion are illustrative."
+      ],
+      [
+        "Check which homes account for the error",
+        "Inspect signed errors and absolute errors by sale-price band. Report counts alongside averages so small groups are visible. For a forecasting question, use a chronological split and document which years are in training and testing. Keep the original holdout result separate from any new baseline or time-split evaluation."
+      ]
+    ],
+    "example": "Sale price    Prediction    Absolute error\n$155,000      $150,000      $5,000\n$210,000      $200,000      $10,000\n$275,000      $290,000      $15,000",
+    "note": "Calculate MAE for the three illustrative sales. For an Ames comparison, use the same holdout for the training median, a linear model, and the forest. Save predictions before slicing results by price.",
+    "extra": "mae-worksheet.csv",
+    "extraLabel": "Illustrative MAE worksheet",
+    "demo": "https://velmuruganvaradharaj1122.github.io/HouseSense/"
+  }
+]

@@ -1,0 +1,4 @@
+example_id,sale_price_usd,prediction_usd,absolute_error_usd
+illustrative-01,155000,150000,5000
+illustrative-02,210000,200000,10000
+illustrative-03,275000,290000,15000

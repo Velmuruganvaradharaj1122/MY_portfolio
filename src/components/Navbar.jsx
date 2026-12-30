@@ -54,6 +54,7 @@ const Navbar = () => {
     { name: "About Me", href: import.meta.env.BASE_URL + "#about" },
     { name: "Skills", href: import.meta.env.BASE_URL + "#skills" },
     { name: "Projects", href: import.meta.env.BASE_URL + "#projects" },
+    { name: "Blog", href: import.meta.env.BASE_URL + "blog/" },
     { name: "Contact", href: import.meta.env.BASE_URL + "#contact" },
   ];
 
@@ -78,8 +79,8 @@ const Navbar = () => {
         </div>
 
         {/* Desktop Menu */}
-        <div className="hidden md:flex items-center space-x-10">
-          <ul className="flex items-center space-x-10">
+        <div className="hidden md:flex items-center gap-3 lg:gap-6">
+          <ul className="flex items-center gap-3 lg:gap-6">
             {navLinks.map((link) => (
               <li key={link.name}>
                 <a

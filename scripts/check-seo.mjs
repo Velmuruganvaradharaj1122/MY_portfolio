@@ -1,4 +1,5 @@
 import { access, readFile } from "node:fs/promises";
+import { blogPaths } from "../blog/pages.mjs";
 
 const site = "https://velmuruganvaradharaj1122.github.io/MY_portfolio";
 const failures = [];
@@ -51,9 +52,9 @@ ensure(title(certificates).toLowerCase().includes("certificate"), "Certificate p
 ensure(attribute(canonical(certificates), "href") === site + "/certificates/", "Certificate page canonical URL is incorrect.");
 ensure(!certificates.includes(marker), "Certificate page should not inherit the homepage profile schema.");
 
-const expectedUrls = [site + "/", site + "/certificates/"];
+const expectedUrls = [site + "/", site + "/certificates/", ...blogPaths.map(path => site + "/" + path)];
 const sitemapUrls = sitemap.split("<loc>").slice(1).map((part) => part.split("</loc>")[0]);
-ensure(expectedUrls.every((url) => sitemapUrls.includes(url)), "Sitemap must list the homepage and certificate page canonical URLs.");
+ensure(expectedUrls.every((url) => sitemapUrls.includes(url)), "Sitemap must list the home, certificate, and blog canonical URLs.");
 ensure(sitemapUrls.length === expectedUrls.length, "Sitemap contains unexpected or duplicate URLs.");
 ensure(robots.includes("User-agent: *") && robots.includes("Allow: /"), "robots.txt must allow public crawling.");
 ensure(robots.includes("Sitemap: " + site + "/sitemap.xml"), "robots.txt must point to the live sitemap.");
@@ -64,10 +65,24 @@ try {
   failures.push("Social preview image is missing from the production build.");
 }
 
+for (const path of blogPaths) {
+  const html = await read(path + "index.html");
+  ensure(attribute(canonical(html), "href") === site + "/" + path, "Incorrect blog canonical for " + path);
+  ensure(tags(html, "h1").length === 1, "Expected one main heading on " + path);
+  const localFiles = [...html.matchAll(/(?:href|src)="\/MY_portfolio\/((?:blog\/media|project-previews)\/[^"]+)"/g)];
+  for (const [, file] of localFiles) {
+    try {
+      await access(new URL("../dist/" + file, import.meta.url));
+    } catch {
+      failures.push("Missing article asset " + file);
+    }
+  }
+}
+
 if (failures.length) {
   console.error("SEO build checks failed:");
   for (const failure of failures) console.error("- " + failure);
   process.exitCode = 1;
 } else {
-  console.log("SEO build checks passed for homepage, certificates, sitemap, robots.txt and social preview.");
+  console.log("SEO build checks passed for homepage, certificates, blog, sitemap, robots.txt and social preview.");
 }
