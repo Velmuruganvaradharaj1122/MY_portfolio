@@ -1,0 +1,7 @@
+id,text,label,group,illustrative_split
+1,Offer ends Friday,spam,g1,train
+2,offer   ends friday,spam,g1,validation
+3,Meet at noon,ham,g2,train
+4,meet  at noon,ham,g2,train
+5,Thanks for checking,ham,g3,validation
+6,Prize pickup tomorrow,spam,g4,test

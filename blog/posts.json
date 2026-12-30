@@ -202,5 +202,473 @@
     "extra": "mae-worksheet.csv",
     "extraLabel": "Illustrative MAE worksheet",
     "demo": "https://velmuruganvaradharaj1122.github.io/HouseSense/"
+  },
+  {
+    "slug": "shipping-python-on-github-pages",
+    "project": "CodeLens",
+    "topic": "Developer tools",
+    "short": "Python in a worker",
+    "color": "#a9baff",
+    "title": "Shipping Python on GitHub Pages",
+    "desc": "Trace a browser-hosted Python analyzer and measure runtime startup separately from a warm request.",
+    "steps": [
+      "Open demo",
+      "Start worker",
+      "Load runtime",
+      "Return analysis"
+    ],
+    "figure": [
+      "UI thread",
+      "Worker thread",
+      "Request ID",
+      "Analysis result"
+    ],
+    "sources": [
+      [
+        "Pyodide web worker guide",
+        "https://pyodide.org/en/stable/usage/webworker.html",
+        "Explains module workers, asynchronous initialization, and message passing."
+      ],
+      [
+        "MDN · Performance API",
+        "https://developer.mozilla.org/en-US/docs/Web/API/Performance_API",
+        "Describes high-resolution marks and measures for browser instrumentation."
+      ]
+    ],
+    "sections": [
+      [
+        "Case study · CodeLens",
+        "The CodeLens Pages demo runs its Python analyzer through Pyodide in a worker. The page can show progress while the worker loads its runtime and parses the submitted source. Keep one initialization promise per worker so successive requests reuse the runtime. A worker message should carry a request ID, allowing the UI to ignore a stale result when the user submits a newer request."
+      ],
+      [
+        "Measure the first run and the next run",
+        "Start a clock in the page when the user requests analysis. Mark readiness when the worker reports that its runtime is initialized and mark completion on the matching result. Use a clock within the worker for analyzer duration and a clock in the page for end-to-end duration. Report fresh-context and reused-worker runs separately. A fresh browser context and a disabled cache measure different conditions, so record which one you used."
+      ],
+      [
+        "Decide where the work belongs",
+        "A browser worker is a good fit if the analyzer can run within the device’s memory budget and its dependencies ship as browser-compatible packages. Measure low-end phones and record the compressed transfer size. Handle load failures as retryable errors, and restart the worker if an operation must be interrupted. When Python startup dominates a small operation, consider a lighter analyzer and compare its output against the same fixtures."
+      ]
+    ],
+    "example": "Illustrative trace (milliseconds)\n0 request 17 → 880 worker ready → 905 result 17\n0 warm request start → 30 warm result (separate trace)",
+    "note": "Use a fixed code sample, record several runs per device and cache condition, and report the median and range. Example times are illustrative.",
+    "extra": "browser-timing.csv",
+    "extraLabel": "Browser timing worksheet",
+    "exercise": "condition,device,browser,trial,ready_ms,result_ms,analyzer_ms,transfer_kib\nfresh-context,,,,,,,\nreused-worker,,,,,,,\n",
+    "demo": "https://velmuruganvaradharaj1122.github.io/CodeLens/",
+    "related": [
+      "reviewing-python-without-running-it"
+    ],
+    "figureCaption": "Illustrative CodeLens trace: initialization dominates the cold request, while the warm request reuses the loaded worker."
+  },
+  {
+    "slug": "catching-data-leakage",
+    "project": "SpamShield",
+    "topic": "Applied machine learning",
+    "short": "Split before fitting",
+    "color": "#80e1c2",
+    "title": "Catching Data Leakage Before It Inflates Your Score",
+    "desc": "Keep replicated messages and learned text preprocessing from leaking across evaluation splits.",
+    "steps": [
+      "Group repeats",
+      "Split by group",
+      "Fit within folds",
+      "Audit holdout"
+    ],
+    "figure": [
+      "Normalized duplicates",
+      "Training fold",
+      "Validation fold",
+      "Frozen holdout"
+    ],
+    "sources": [
+      [
+        "scikit-learn · Common pitfalls",
+        "https://scikit-learn.org/stable/common_pitfalls.html",
+        "Explains preprocessing leakage and fitting through pipelines."
+      ],
+      [
+        "scikit-learn · StratifiedGroupKFold",
+        "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedGroupKFold.html",
+        "Documents fold splitting that keeps groups together and attempts to preserve class proportions."
+      ],
+      [
+        "UCI · SMS Spam Collection",
+        "https://doi.org/10.24432/C5CC84",
+        "Identifies the historical dataset behind SpamShield."
+      ]
+    ],
+    "sections": [
+      [
+        "Case study · SpamShield",
+        "SpamShield’s preparation deduplicates historical SMS and uses a TF-IDF classifier. A useful follow-up audit asks whether lightly edited copies could survive exact deduplication. Build candidate groups using a documented normalization rule such as folding whitespace and case, then inspect collisions. Keep the original text for modeling. A normalization rule that merges unrelated short messages can make the grouping misleading."
+      ],
+      [
+        "Protect the validation boundary twice",
+        "Split by group before fitting. During cross-validation, fit a Pipeline containing TF-IDF and logistic regression separately for each training fold. Vocabulary and inverse document frequencies depend on the texts the vectorizer sees. Validation text should only pass through transform. Once the rules and thresholds are chosen, evaluate once on the frozen holdout and preserve the split manifest."
+      ],
+      [
+        "Review the failure cases",
+        "Check group overlap across every boundary and record group and class totals. Resolve conflicting labels before training and document exclusions. If you compare grouped and ungrouped estimates, name the population each represents. A grouped split estimates behavior on unseen groups under the grouping rule; a chronological split answers a separate question about future traffic."
+      ]
+    ],
+    "example": "Synthetic duplicate family\n“Offer ends Friday”      → offer ends friday\n“offer   ends friday”    → offer ends friday\nKeep both in the same split, or deduplicate before splitting.",
+    "note": "Normalize the six illustrative messages, assert their expected group IDs agree, and audit which groups cross the supplied splits.",
+    "extra": "group-audit.csv",
+    "extraLabel": "Synthetic split audit fixture",
+    "exercise": "id,text,label,group,illustrative_split\n1,Offer ends Friday,spam,g1,train\n2,offer   ends friday,spam,g1,validation\n3,Meet at noon,ham,g2,train\n4,meet  at noon,ham,g2,train\n5,Thanks for checking,ham,g3,validation\n6,Prize pickup tomorrow,spam,g4,test\n",
+    "related": [
+      "spam-classifier-thresholds"
+    ],
+    "figureCaption": "Duplicate group A stays inside the training split. Group B stays inside validation."
+  },
+  {
+    "slug": "document-approval-handoffs",
+    "project": "DocNexa",
+    "topic": "Document engineering",
+    "short": "Approve one revision",
+    "color": "#ffbc91",
+    "title": "Safer Handoffs in Document Approval Workflows",
+    "desc": "Design revision-aware approval transitions that handle simultaneous reviewers and retries.",
+    "steps": [
+      "Submit revision",
+      "Check state",
+      "Record decision",
+      "Commit audit"
+    ],
+    "figure": [
+      "Pending revision 8",
+      "Approve or return",
+      "Revision mismatch",
+      "Transaction boundary"
+    ],
+    "sources": [
+      [
+        "Django · Database transactions",
+        "https://docs.djangoproject.com/en/stable/topics/db/transactions/",
+        "Covers atomic writes and callbacks that run after successful commit."
+      ],
+      [
+        "Django · select_for_update",
+        "https://docs.djangoproject.com/en/stable/ref/models/querysets/#select-for-update",
+        "Documents row locking and database-specific behavior."
+      ]
+    ],
+    "sections": [
+      [
+        "Case study · DocNexa",
+        "DocNexa’s prototype tracks document revisions and lets reviewers approve or return a document. The design exercise here ties each approval to an exact revision. A reviewer can still have revision 7 open when revision 8 is submitted. The API needs an expected revision in the request and must validate it against the pending revision inside the same transaction that records the decision."
+      ],
+      [
+        "Specify concurrency and retries",
+        "Check permissions, expected revision, and valid transition before writing. On databases that support row locks, acquire the row inside an atomic transaction; a conditional update that checks the expected state and revision is another option. Persist the audit event in that transaction. If clients retry, use a request identifier scoped to the actor and action, bind it to the request content, and return the original result on an exact replay."
+      ],
+      [
+        "Prove it with state transitions",
+        "Exercise two approvals for the same revision, a late approval after a new upload, and a retry after the first response is lost. Check both the final state and the number of audit records. Use the database engine deployed in production for concurrency tests because SQLite and server databases have different locking behavior. If a post-commit notification must be delivered reliably, persist a dispatch record in the transaction and retry delivery outside it."
+      ]
+    ],
+    "example": "Reviewer A views r7 → uploader submits r8\nA approves with expected revision r7 → stale revision response\nReviewer B reviews r8 → one committed decision for r8",
+    "note": "Run the transition matrix against a prototype or test service. Verify the stored revision, returned status, audit count, and repeat request behavior.",
+    "extra": "transition-matrix.csv",
+    "extraLabel": "Approval transition test matrix",
+    "exercise": "scenario,expected_revision,pending_revision,expected_result,new_events\ncurrent approval,8,8,approved,1\nstale approval,7,8,stale revision,0\nexact request retry,8,8,original result,0\nconflicting second decision,8,8,state conflict,0\n",
+    "related": [
+      "scanned-pdf-to-human-approval"
+    ],
+    "figureCaption": "A request for revision 7 is rejected once revision 8 is pending. A matching review can proceed."
+  },
+  {
+    "slug": "evaluating-face-verification",
+    "project": "FaceAuth",
+    "topic": "Computer vision",
+    "short": "Choose an operating point",
+    "color": "#f4a6cf",
+    "title": "How to Evaluate a Face Verification Prototype",
+    "desc": "Use a held-out verification protocol to understand false accepts, false rejects, and prototype limits.",
+    "steps": [
+      "Set test scope",
+      "Label pairs",
+      "Select threshold",
+      "Report errors"
+    ],
+    "figure": [
+      "Genuine pairs",
+      "Impostor pairs",
+      "Threshold",
+      "Two error rates"
+    ],
+    "sources": [
+      [
+        "NIST · FRVT Part 3: Demographic Effects",
+        "https://doi.org/10.6028/NIST.IR.8280",
+        "Reports that error rates vary across algorithms and demographic groups under the tested conditions."
+      ],
+      [
+        "NIST · Face Recognition Technology Evaluation, 1:1 verification",
+        "https://pages.nist.gov/frvt/html/frvt11.html",
+        "Describes one-to-one evaluation and threshold-dependent reporting."
+      ],
+      [
+        "OpenCV · Face detection and recognition",
+        "https://docs.opencv.org/4.x/d0/dd4/tutorial_dnn_face.html",
+        "Describes the detector and recognizer APIs used in the prototype."
+      ]
+    ],
+    "sections": [
+      [
+        "Case study · FaceAuth",
+        "The portfolio prototype uses YuNet for face detection and SFace for recognition, then hands the result to an account workflow. To evaluate verification, start with a recorded claim about which identity each comparison is meant to match. Build a consented evaluation protocol, lock down access to captured data, and report aggregate errors. The arithmetic fixture below uses synthetic counts and no biometric material."
+      ],
+      [
+        "Keep threshold selection separate",
+        "Split by participant between development and evaluation. Select a threshold on development pairs for the intended operating point and evaluate it unchanged on held-out identities. False match rate counts matches among impostor comparisons; false non-match rate counts nonmatches among genuine comparisons. Record failures to acquire separately, along with which cases are excluded from each denominator."
+      ],
+      [
+        "Report what the study can support",
+        "Lighting and capture hardware can change outcomes. Publish the condition definitions, counts and uncertainty next to each rate, and mark slices with too little evidence to interpret. Many pairs involving the same participant are correlated, so use participant-aware uncertainty methods when available. A prototype study can characterize its tested conditions, while production and demographic conclusions require an appropriate dedicated evaluation."
+      ]
+    ],
+    "example": "Illustrative held-out counts at one threshold\nImpostor comparisons:   2 matches / 500 pairs = 0.4%\nGenuine comparisons:  12 misses  / 200 pairs = 6.0%",
+    "note": "Check both denominators and record acquisition failures separately. Use synthetic pairs for the exercise. Publication figures should disclose uncertainty and the evaluation split.",
+    "extra": "verification-report.csv",
+    "extraLabel": "Verification metrics worksheet",
+    "exercise": "condition,genuine_pairs,false_nonmatches,impostor_pairs,false_matches,acquisition_failures\nillustrative,200,12,500,2,0\n",
+    "related": [],
+    "figureCaption": "The false-match denominator is 500 impostor pairs. The false-nonmatch denominator is 200 genuine pairs."
+  },
+  {
+    "slug": "repository-data-to-3d-city",
+    "project": "Know You",
+    "topic": "Product engineering",
+    "short": "Map data into a city",
+    "color": "#96dbff",
+    "title": "Turning Repository Data Into an Interactive 3D City",
+    "desc": "Design a repository-to-scene mapping and profile rendering before changing geometry.",
+    "steps": [
+      "Normalize data",
+      "Map to geometry",
+      "Render and pick",
+      "Profile frames"
+    ],
+    "figure": [
+      "Repository record",
+      "Height and color",
+      "Instance ID",
+      "Accessible list"
+    ],
+    "sources": [
+      [
+        "Three.js · InstancedMesh",
+        "https://threejs.org/docs/pages/InstancedMesh.html",
+        "Explains how shared geometry and material can reduce draw calls through instancing."
+      ],
+      [
+        "GitHub REST API · Pagination",
+        "https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api",
+        "Describes following pagination links when reading repository data."
+      ],
+      [
+        "Three.js · WebGLRenderer info",
+        "https://threejs.org/docs/pages/WebGLRenderer.html#info",
+        "Documents renderer statistics such as draw calls."
+      ]
+    ],
+    "sections": [
+      [
+        "Case study · Know You",
+        "Know You represents repositories as buildings and can place connections from a CSV into company districts. Reproduce the repository view using flat records with stable IDs, names, stars, and forks. Document the mapping so readers can interpret what they see. For an illustrative height scale, use 1 + log₂(1 + stars): zero gets height 1, seven stars gets height 4, and 63 stars gets height 7."
+      ],
+      [
+        "Trade rendering cost against variety",
+        "Start with one mesh per building as a reference. For repeated geometry and materials, compare it with instancing and map the selected instance index back to the corresponding repository ID. Keep the camera path, repository count, and device pixel ratio fixed. An instanced scene may still be limited by pixel shading or effects, so record frame times alongside draw calls."
+      ],
+      [
+        "Make exploration work without the scene",
+        "Keep a keyboard-accessible list with the same names, counts, and destinations. The list should remain useful before the scene loads and on devices where WebGL is unavailable. Test how sorting, filtering, and picking stay synchronized. Use synthetic records in a public benchmark so the same fixture can reproduce both render modes."
+      ]
+    ],
+    "example": "Example height mapping\n0 stars → height 1\n7 stars → height 4\n63 stars → height 7",
+    "note": "Render the sample mapping in two scene implementations, then compare draw calls and frame times under the same camera and device settings.",
+    "extra": "city-mapping.csv",
+    "extraLabel": "Synthetic repository mapping fixture",
+    "exercise": "id,repository,stars,forks,illustrative_height\nr1,notes-api,0,0,1\nr2,parser-demo,7,2,4\nr3,model-workbench,63,5,7\n",
+    "demo": "https://velmuruganvaradharaj1122.github.io/Know_You/",
+    "related": [],
+    "figureCaption": "In the example mapping, buildings representing 0, 7, and 63 stars have heights 1, 4, and 7."
+  },
+  {
+    "slug": "reproducible-rag-evaluation",
+    "project": "DocNexa",
+    "topic": "AI evaluation",
+    "short": "Show the evidence",
+    "color": "#b6a3ff",
+    "title": "A Small RAG Evaluation You Can Reproduce",
+    "desc": "Run a lexical retrieval baseline and use labeled evidence to evaluate an eventual document Q&A extension.",
+    "steps": [
+      "Freeze corpus",
+      "Label evidence",
+      "Rank passages",
+      "Score or abstain"
+    ],
+    "figure": [
+      "Question",
+      "Ranked passages",
+      "Evidence citation",
+      "Abstain if missing"
+    ],
+    "sources": [
+      [
+        "Lewis et al. (2020) · Retrieval-Augmented Generation",
+        "https://arxiv.org/abs/2005.11401",
+        "Introduces a research architecture that combines retrieval with generation."
+      ],
+      [
+        "Thakur et al. (2021) · BEIR",
+        "https://arxiv.org/abs/2104.08663",
+        "Benchmarks retrieval across tasks and provides context for establishing lexical baselines."
+      ]
+    ],
+    "sections": [
+      [
+        "Case study · proposed DocNexa extension",
+        "DocNexa already tracks documents and revisions. The experimental extension asks whether a retrieval layer can surface the exact passage that supports an answer. Use public or synthetic passages with stable IDs. Keep the answer evidence versioned and available to evaluators. The download implements a small lexical baseline, so readers can reproduce retrieval before adding an embedding service or a generator."
+      ],
+      [
+        "Run a transparent baseline",
+        "The fixture ranks three synthetic policy passages by unique token overlap. Among three answerable questions, top-1 contains the expected passage twice. The miss asks about a “authorize journeys” while the relevant passage says “approve travel.” An unanswerable question also retrieves a plausible passage because it shares the word “travel.” This makes a useful test of whether the answer layer abstains when retrieved text does not contain the requested fact."
+      ],
+      [
+        "Evaluate retrieval and answers separately",
+        "Use the same labeled questions and passage IDs when comparing with embeddings. Record hit@k on answerable questions. Separately check each generated factual claim against its cited passage and measure abstention on unanswerable questions. A citation can point to a real document while failing to support the claim, so grade support at claim level. Freeze the evaluation set after tuning and keep a larger follow-up set for any conclusions about model quality."
+      ]
+    ],
+    "example": "Synthetic lexical baseline · 2 of 3 answerable questions hit at rank 1\nUnanswerable question: travel meal allowance\nTop passage mentions travel approval, but provides no allowance.",
+    "note": "Run the companion with Python 3. Compare the lexical ranking to a proposed embedding ranker on the same passages and add finer-grained citation annotations before scoring generated answers.",
+    "extra": "lexical-eval.py",
+    "extraLabel": "Runnable synthetic lexical evaluation",
+    "exercise": "import re\n\nPASSAGES = {\n    \"p1\": \"A manager must approve travel requests.\",\n    \"p2\": \"Archive signed invoices for seven years.\",\n    \"p3\": \"Badge replacement takes two working days.\",\n}\nQUESTIONS = (\n    (\"Who must approve travel requests?\", \"p1\"),\n    (\"How long do signed invoices stay in the archive?\", \"p2\"),\n    (\"Who may authorize journeys for reimbursement?\", \"p1\"),\n    (\"What is the travel meal allowance?\", None),\n)\n\n\ndef tokens(text):\n    return set(re.findall(r\"[a-z]+\", text.lower()))\n\n\nhits = answerable = 0\nfor question, expected in QUESTIONS:\n    ranked = sorted(PASSAGES, key=lambda key: (-len(tokens(question) & tokens(PASSAGES[key])), key))\n    print(f\"{ranked[0]} expected={expected or 'no supported answer'} {question}\")\n    if expected is not None:\n        answerable += 1\n        hits += ranked[0] == expected\n\nprint(f\"hit@1 = {hits}/{answerable}\")\nassert (hits, answerable) == (2, 3)\n",
+    "related": [
+      "scanned-pdf-to-human-approval",
+      "document-approval-handoffs"
+    ],
+    "figureCaption": "The synthetic answer key identifies p1 for travel approval, while a travel meal allowance has no supporting passage."
+  },
+  {
+    "slug": "writing-small-model-cards",
+    "project": "SpamShield and HouseSense",
+    "topic": "Responsible ML",
+    "short": "Document model limits",
+    "color": "#f9d072",
+    "title": "What a Small ML Model Card Should Say",
+    "desc": "Turn one headline metric into a versioned record of evaluation, intended use, and limitations.",
+    "steps": [
+      "Record version",
+      "Describe data",
+      "List metrics",
+      "Review limits"
+    ],
+    "figure": [
+      "Model version",
+      "Evaluation split",
+      "Intended use",
+      "Review owner"
+    ],
+    "sources": [
+      [
+        "Mitchell et al. (2019) · Model Cards for Model Reporting",
+        "https://arxiv.org/abs/1810.03993",
+        "Proposes structured reporting of intended use, evaluation procedures, and performance in relevant conditions."
+      ],
+      [
+        "Gebru et al. (2021) · Datasheets for Datasets",
+        "https://arxiv.org/abs/1803.09010",
+        "Provides a framework for documenting dataset collection, composition, and intended use."
+      ]
+    ],
+    "sections": [
+      [
+        "Case study · two small portfolio models",
+        "SpamShield records 97.67% accuracy on one holdout of 1,032 SMS messages. HouseSense records about $21,668 mean absolute error on one holdout of 292 historical Ames sales. A model card should state the date range or version of the source dataset, preprocessing, metric definition, and which evaluation split produced each number. When an implementation version is missing, record that gap explicitly."
+      ],
+      [
+        "Tie evaluation back to a decision",
+        "For SpamShield, include the operating threshold and define the action on uncertain scores. Report false positives and false negatives in counts along with rates. For HouseSense, report whether residuals skew high or low across price bands, with slice sizes. A card can say a metric is pending and describe the planned evaluation without giving a speculative value."
+      ],
+      [
+        "Publish the card with the model",
+        "Keep the card beside configuration, model artifact identifier, and the evaluation command. Summarize who reviewed the evidence and what would trigger a refresh, such as a threshold change or a new training dataset. Add a separate dataset reference for provenance, then make the card readable by someone who only encounters the demo."
+      ]
+    ],
+    "example": "Two historical fields per model\nSpamShield · accuracy 97.67% · holdout n=1,032\nHouseSense · MAE ≈ $21,668 · holdout n=292",
+    "note": "Fill in a card for a pinned artifact. Identify the dataset and evaluation command, then note which measurements are still missing.",
+    "extra": "model-card-template.md",
+    "extraLabel": "Editable model card template",
+    "exercise": "# Model card\n\n- Model and artifact version:\n- Author and review date:\n- Intended users and decisions:\n- Known unsuitable uses:\n- Training data and provenance:\n- Evaluation split, environment, and command:\n- Metrics, thresholds, and sample counts:\n- Error breakdowns and limitations:\n- Owner and criteria for re-evaluation:\n",
+    "related": [
+      "spam-classifier-thresholds",
+      "four-features-home-sale-price"
+    ],
+    "figureCaption": "The SpamShield card records the task, holdout size, accuracy, and evaluation scope together."
+  },
+  {
+    "slug": "portfolio-on-slow-phones",
+    "project": "Portfolio",
+    "topic": "Web engineering",
+    "short": "Measure on slow phones",
+    "color": "#b5ecaf",
+    "title": "Making a Portfolio Readable on Slow Phones",
+    "desc": "Keep the reading path lightweight and use fair comparisons to test changes on mobile.",
+    "steps": [
+      "Record baseline",
+      "Change one asset",
+      "Repeat conditions",
+      "Check access"
+    ],
+    "figure": [
+      "Same route",
+      "Same device",
+      "One change",
+      "Repeat the trace"
+    ],
+    "sources": [
+      [
+        "web.dev · Web Vitals",
+        "https://web.dev/articles/vitals",
+        "Defines LCP, INP, and CLS and explains the role of field measurements."
+      ],
+      [
+        "W3C · Web Content Accessibility Guidelines 2.2",
+        "https://www.w3.org/TR/WCAG22/",
+        "Defines success criteria for keyboard access, reflow, and visible focus."
+      ],
+      [
+        "MDN · Responsive images",
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images",
+        "Describes image source selection and how to offer size-appropriate assets."
+      ]
+    ],
+    "sections": [
+      [
+        "Case study · this portfolio",
+        "Lab Notes serves pre-rendered HTML and shared CSS. Readers can open an individual article and use its figures, sources, and downloads with scripts disabled. The main portfolio has interactive previews and a 3D presentation, so the article is a separate reading route with a different performance profile. The comparison to run is between two versions of the same route under the same conditions."
+      ],
+      [
+        "Measure one change at a time",
+        "Pick a single change such as providing a smaller banner candidate on narrow screens. Record device, viewport, browser, cache state, and network and CPU settings. Repeat identical navigations and record largest contentful paint, layout shifts, and transferred bytes. If you measure interaction latency in the lab, document the exact interaction. Use field INP for claims about real-user responsiveness."
+      ],
+      [
+        "Review access alongside timing",
+        "Reserve width and height for figures to limit shifts. Test keyboard focus, the skip link, meaningful link names, text zoom and narrow-width reflow. On the interactive homepage, check reduced-motion preferences and whether optional previews delay common tasks. Record what changed and what was observed separately. Score improvements are useful when they reflect the experience readers actually have."
+      ]
+    ],
+    "example": "Example comparison protocol\nRoute: same article, before/after banner change\nCold context, same viewport and throttle profile\nReport LCP median, run range, transferred bytes, and keyboard outcome",
+    "note": "Complete at least five matched runs, record the median and range, and check the same page using keyboard navigation and scripts disabled.",
+    "extra": "mobile-performance.csv",
+    "extraLabel": "Mobile performance and access worksheet",
+    "exercise": "variant,route,viewport,network,cpu,trial,lcp_ms,cls,transferred_kib,keyboard_result\nbaseline,,,,,,,,,\ncandidate,,,,,,,,,\n",
+    "related": [
+      "shipping-python-on-github-pages"
+    ],
+    "figureCaption": "A baseline and candidate share the same article route, device settings, and comparison metrics."
   }
 ]

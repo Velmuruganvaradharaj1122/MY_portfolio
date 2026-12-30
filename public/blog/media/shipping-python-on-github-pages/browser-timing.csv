@@ -1,0 +1,3 @@
+condition,device,browser,trial,ready_ms,result_ms,analyzer_ms,transfer_kib
+fresh-context,,,,,,,
+reused-worker,,,,,,,

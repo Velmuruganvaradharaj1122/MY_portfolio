@@ -47,13 +47,23 @@ function article(post, base) {
     SpamShield: "SpamShield message input beside a classification result",
     HouseSense: "HouseSense property fields beside an estimated historical sale price",
   }[post.project];
+  const illustration = post.figureCaption
+    ? `<figure><img src="${media}example.svg" width="840" height="325" alt="" loading="lazy">
+<figcaption>${escape(post.figureCaption)}</figcaption></figure>`
+    : "";
   const screenshot = screenshotAlt
     ? '<figure class="project-shot"><img src="' + base + 'project-previews/' + post.project.toLowerCase()
       + '.webp" alt="' + screenshotAlt + '" width="1180" height="780" loading="lazy">'
       + '<figcaption>' + post.project + ' application preview.</figcaption></figure>'
-    : '<figure class="project-shot"><img src="' + media + 'invoice-review.svg" width="840" height="325"'
+    : post.slug === "scanned-pdf-to-human-approval"
+      ? '<figure class="project-shot"><img src="' + media + 'invoice-review.svg" width="840" height="325"'
       + ' alt="Synthetic invoice shows INV-1048, while the OCR candidate substitutes the letter O for zero." loading="lazy">'
-      + '<figcaption>Synthetic invoice and candidate OCR output used in the worked example.</figcaption></figure>';
+        + '<figcaption>Synthetic invoice and candidate OCR output used in the worked example.</figcaption></figure>'
+      : "";
+  const related = posts.filter(candidate =>
+    post.related?.includes(candidate.slug) || candidate.related?.includes(post.slug));
+  const relatedLinks = related.map(candidate =>
+    `<li><a href="${base + articlePath(candidate)}">${escape(candidate.title)}</a></li>`).join("");
   const workflow = post.steps.map(step => `<li>${escape(step)}</li>`).join("");
   const sections = post.sections.map(([heading, paragraph]) =>
     `<section><h2>${escape(heading)}</h2><p>${escape(paragraph)}</p></section>`).join("");
@@ -72,7 +82,7 @@ function article(post, base) {
 <figcaption>Workflow steps in order.</figcaption></figure><ol class="steps">${workflow}</ol></section>
 ${sections}
 ${screenshot}
-<section><h2>Worked example</h2><pre><code>${escape(post.example)}</code></pre></section>
+<section><h2>Worked example</h2>${illustration}<pre><code>${escape(post.example)}</code></pre></section>
 ${post.demo ? `<p><a href="${post.demo}">Try the live ${escape(post.project)} demo</a></p>` : ""}
 <section><h2>Research and references</h2><ul class="refs">${sources}</ul></section>
 <section><h2>Downloads</h2><ul>
@@ -80,19 +90,22 @@ ${post.demo ? `<p><a href="${post.demo}">Try the live ${escape(post.project)} de
 <li><a href="${media + post.extra}" download>${escape(post.extraLabel)}</a></li>
 <li><a href="${media}poster.png" download>Social poster (PNG)</a></li>
 </ul></section>
+${relatedLinks ? `<section><h2>Related Lab Notes</h2><ul>${relatedLinks}</ul></section>` : ""}
 <p><a href="${base}blog/">All Lab Notes</a></p>
 </div></article>`
   });
 }
 
 function pages(base) {
-  const cards = posts.map(post => `<li><img src="${base + asset(post, "banner.webp")}" width="1200" height="420" alt="">
+  const cards = collection => collection.map(post => `<li><img src="${base + asset(post, "banner.webp")}" width="1200" height="420" alt="" loading="lazy">
 <div><p class="topic">${escape(post.topic)} · ${escape(post.project)}</p>
 <h2><a href="${base + articlePath(post)}">${escape(post.title)}</a></h2><p>${escape(post.desc)}</p></div></li>`).join("");
   const description = "Technical case studies and practical workflows from the AI & Software Engineering Lab.";
   const index = page({ base, path: "blog/", title: "Lab Notes", description, image: asset(posts[0], "poster.png"),
     body: `<header class="intro"><p class="topic">AI &amp; Software Engineering Lab</p><h1>Lab Notes</h1>
-<p class="lede">${escape(description)}</p></header><ul class="cards">${cards}</ul>` });
+<p class="lede">${escape(description)}</p></header>
+<section aria-labelledby="followups"><h2 id="followups">Follow-up studies</h2><ul class="cards">${cards(posts.filter(post => post.figure))}</ul></section>
+<section aria-labelledby="launch"><h2 id="launch">Launch collection</h2><ul class="cards">${cards(posts.filter(post => !post.figure))}</ul></section>` });
   return new Map([["blog/", index], ...posts.map(post => [articlePath(post), article(post, base)])]);
 }
 

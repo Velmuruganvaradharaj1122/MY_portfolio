@@ -1,0 +1,3 @@
+variant,route,viewport,network,cpu,trial,lcp_ms,cls,transferred_kib,keyboard_result
+baseline,,,,,,,,,
+candidate,,,,,,,,,

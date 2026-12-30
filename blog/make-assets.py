@@ -86,7 +86,12 @@ def artwork(post, index, height):
     draw.text((70, height - 75), "AI & SOFTWARE ENGINEERING LAB", fill="#c2c6db", font=font(20))
     cy = height // 2
     draw.rounded_rectangle((800, cy - 120, 1110, cy + 120), 24, fill="#20243a", outline=accent, width=3)
-    if index == 0:
+    if post.get("figure"):
+        for row, value in enumerate(post["figure"]):
+            y = cy - 78 + row * 46
+            draw.ellipse((822, y + 8, 834, y + 20), fill=accent)
+            draw.text((849, y), value, fill="#f5f3ff", font=font(20, row == 0))
+    elif index == 0:
         draw.line([(955, cy - 60), (955, cy), (875, cy), (875, cy + 60)], fill=accent, width=4)
         draw.line([(955, cy), (1035, cy), (1035, cy + 60)], fill=accent, width=4)
         for x, y in ((955, cy - 60), (875, cy + 60), (1035, cy + 60)):
@@ -124,13 +129,92 @@ def diagram(post):
             + "".join(items) + "</g></svg>\n")
 
 
+
+def worked_figure(post, index):
+    """Draw article-specific worked examples, with a text equivalent in the page."""
+    accent = post["color"]
+    content = []
+
+    def label(x, y, value, size=22):
+        content.append(f'<text x="{x}" y="{y}" fill="#f4f3ff" font-size="{size}">{escape(value)}</text>')
+
+    def rect(x, y, width, height, fill="#24293e"):
+        content.append(f'<rect x="{x}" y="{y}" width="{width}" height="{height}" fill="{fill}" rx="9"/>')
+
+    def line(x1, y1, x2, y2):
+        content.append(f'<path d="M{x1} {y1} L{x2} {y2}" stroke="{accent}" stroke-width="3"/>')
+
+    if index == 0:
+        label(44, 84, "Cold request")
+        rect(44, 102, 694, 30)
+        rect(44, 102, 645, 30, accent)
+        label(44, 175, "Warm request")
+        rect(44, 195, 42, 30, accent)
+        label(44, 271, "Illustrative · runtime initialization versus worker reuse")
+    elif index == 1:
+        for n, (name, family, messages) in enumerate([
+            ("Training examples", "Group A", ("Offer ends Friday", "offer   ends friday")),
+            ("Validation examples", "Group B", ("Call at noon", "call   at noon"))
+        ]):
+            x = 28 + n * 400
+            rect(x, 35, 383, 250)
+            label(x + 21, 80, name)
+            label(x + 21, 127, family, 18)
+            for j, message in enumerate(messages):
+                rect(x + 20, 148 + j * 54, 341, 39, "#303751")
+                label(x + 32, 174 + j * 54, message, 18)
+    elif index == 2:
+        for x, title, value in [(36, "Request", "Expected revision 7"), (310, "Database", "Pending revision 8"), (581, "Decision", "Stale revision")]:
+            rect(x, 90, 222, 126)
+            label(x + 21, 131, title, 18)
+            label(x + 21, 179, value, 19)
+        line(260, 153, 304, 153)
+        line(534, 153, 575, 153)
+        label(36, 265, "A matching revision can proceed to the authorization and state checks.", 19)
+    elif index == 3:
+        for y, name, value in [(51, "False matches", "2 / 500 = 0.4%"), (174, "False nonmatches", "12 / 200 = 6.0%")]:
+            rect(40, y, 760, 97)
+            label(66, y + 57, name)
+            label(560, y + 57, value)
+    elif index == 4:
+        line(45, 231, 791, 231)
+        for i, (stars, height) in enumerate([(0, 1), (7, 4), (63, 7)]):
+            x = 96 + i * 244
+            rect(x, 231 - height * 23, 154, height * 23, accent)
+            label(x, 269, f"{stars} stars · height {height}", 18)
+    elif index == 5:
+        for y, title, note in [(42, "Who approves a trip?", "p1 · travel request approval"), (168, "What is the meal allowance?", "No supporting passage")]:
+            rect(38, y, 766, 111)
+            label(61, y + 43, title)
+            label(61, y + 79, note, 18)
+    elif index == 6:
+        rect(47, 34, 746, 260)
+        for row, (key, value) in enumerate([("Task", "SMS spam classification"), ("Holdout", "1,032 historical messages"), ("Accuracy", "97.67%"), ("Scope", "One documented historical split")]):
+            label(77, 83 + row * 55, key, 19)
+            label(292, 83 + row * 55, value)
+    else:
+        label(39, 75, "Matched mobile runs")
+        for n, value in enumerate(("Same route, viewport and throttle", "Baseline banner", "Candidate banner", "Compare LCP, bytes and keyboard access")):
+            y = 99 + n * 47
+            rect(39, y, 761, 39)
+            label(58, y + 26, value, 18)
+
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="840" height="325" viewBox="0 0 840 325">'
+            '<rect width="840" height="325" rx="18" fill="#191d2d"/>'
+            '<g font-family="system-ui,sans-serif">' + "".join(content) + "</g></svg>\n")
+
+
 for index, post in enumerate(POSTS):
     directory = MEDIA / post["slug"]
     directory.mkdir(parents=True, exist_ok=True)
     artwork(post, index, 420).save(directory / "banner.webp", quality=86)
     artwork(post, index, 630).save(directory / "poster.png", optimize=True)
     (directory / "workflow.svg").write_text(diagram(post), encoding="utf-8")
-    (directory / post["extra"]).write_text(EXTRAS[post["extra"]], encoding="utf-8")
+    exercise = post["exercise"] if "exercise" in post else EXTRAS[post["extra"]]
+    (directory / post["extra"]).write_text(exercise, encoding="utf-8")
+    if post.get("figure"):
+        figure_index = sum("figure" in previous for previous in POSTS[:index])
+        (directory / "example.svg").write_text(worked_figure(post, figure_index), encoding="utf-8")
     steps = "\n".join(f"{number}. {step}" for number, step in enumerate(post["steps"], 1))
     reading = "\n".join(f"- [{name}]({url}) — {summary}" for name, url, summary in post["sources"])
     guide = f"""# {post['title']}

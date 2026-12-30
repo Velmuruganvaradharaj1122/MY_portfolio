@@ -1,0 +1,5 @@
+scenario,expected_revision,pending_revision,expected_result,new_events
+current approval,8,8,approved,1
+stale approval,7,8,stale revision,0
+exact request retry,8,8,original result,0
+conflicting second decision,8,8,state conflict,0

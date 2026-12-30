@@ -10,6 +10,8 @@ const articles = {
   SpamShield: "spam-classifier-thresholds",
   DocNexa: "scanned-pdf-to-human-approval",
   HouseSense: "four-features-home-sale-price",
+  FaceAuth: "evaluating-face-verification",
+  "Know You": "repository-data-to-3d-city",
 };
 
 function Preview({ project }) {
