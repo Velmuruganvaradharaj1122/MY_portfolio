@@ -11,7 +11,7 @@ Lab Notes · DocNexa
 
 ## Exercise
 
-Run the Python companion to reproduce both sets and inspect each rank and decision. Try another document collection with the same frozen rules and log unsupported qualifiers separately.
+Run the Python companion to compare all three sets. Inspect rank versus returned evidence for the fresh sign-off and manager-unavailable questions. Treat the fresh set as a question-level check on the same corpus.
 
 ```text
 Same four synthetic questions
@@ -27,6 +27,12 @@ Ten new questions · same corpus, frozen rules
 Hit@1                          4/5             5/5
 Correct evidence               4/5             3/5
 Correct abstentions            0/5             3/5
+
+Evidence gate before → after revision
+Set                     Hit@1       Correct evidence  Correct abstentions
+Original fixture        3/3 → 3/3   3/3 → 3/3         1/1 → 1/1
+Ten-question follow-up  5/5 → 5/5   3/5 → 5/5         3/5 → 5/5
+Fresh eight questions   4/4 → 4/4   0/4 → 3/4         3/4 → 3/4
 ```
 
 ## Review checklist

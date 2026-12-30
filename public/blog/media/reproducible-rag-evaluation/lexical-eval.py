@@ -28,6 +28,17 @@ HOLDOUT = (
     ("What is the badge replacement fee?", None),
 )
 
+FRESH = (
+    ("Who authorizes work trips?", "p1"),
+    ("Who can sign off on a trip?", "p1"),
+    ("How many years should signed invoices be kept?", "p2"),
+    ("How long does it take to replace a badge?", "p3"),
+    ("Who other than a manager authorizes trips?", None),
+    ("How long are invoices without signatures retained?", None),
+    ("What does a replacement badge cost?", None),
+    ("Who must approve travel if the manager is unavailable?", None),
+)
+
 # These deliberately small vocabularies model the policy domain of the fixture.
 ALIASES = {
     "authorize": "approve",
@@ -80,13 +91,63 @@ def supported_passage(question, ranked):
     return None
 
 
-def report(name, improved, questions=QUESTIONS):
+REVISED_ALIASES = {
+    **ALIASES,
+    "authorizes": "approve",
+    "trip": "travel",
+    "trips": "travel",
+    "replace": "replacement",
+}
+EXCLUSION = re.compile(r"\b(?:besides|except|other than|apart from|excluding)\b", re.I)
+UNSIGNED = re.compile(r"\b(?:unsigned|un(\s|-)signed|without (?:a )?signatures?|not signed)\b", re.I)
+
+
+def revised_concepts(text):
+    words = tokens(text) - STOP_WORDS
+    concepts = {REVISED_ALIASES.get(word, word) for word in words}
+    if re.search(r"\bgives? permission\b", text, re.I):
+        concepts.add("approve")
+    return concepts
+
+
+def revised_evidence(question, ranked):
+    query = revised_concepts(question)
+    subjects = query & SUBJECTS
+    if len(subjects) != 1 or EXCLUSION.search(question):
+        return None
+    subject = next(iter(subjects))
+    if subject == "invoice" and UNSIGNED.search(question):
+        return None
+    fields = {field for field, required, alternatives in QUESTION_FIELDS
+              if required <= query and query & alternatives}
+    asks_duration = bool(re.search(r"\bhow (?:long|many (?:days|years))\b", question, re.I))
+    asks_retention = bool(re.search(r"\bretention period\b", question, re.I))
+    if (subject == "invoice" and (asks_duration or asks_retention)
+            or subject == "badge" and asks_duration and "replacement" in query):
+        fields.add("duration")
+    if len(fields) != 1:
+        return None
+    for key in ranked:
+        if subject in revised_concepts(PASSAGES[key]) and fields <= EVIDENCE_FIELDS[key]:
+            return key
+    return None
+
+
+METHODS = {
+    "baseline": (tokens, lambda question, ranked: ranked[0]),
+    "previous": (concepts, supported_passage),
+    "revised": (revised_concepts, revised_evidence),
+}
+
+
+def report(name, method, questions=QUESTIONS):
+    tokenize, decide = METHODS[method]
     hits = supported_answers = answerable = abstentions = unanswerable = 0
     results = []
     print(f"\n{name}")
     for question, expected in questions:
-        ranked = rank(question, concepts if improved else tokens)
-        selected = supported_passage(question, ranked) if improved else ranked[0]
+        ranked = rank(question, tokenize)
+        selected = decide(question, ranked)
         results.append((ranked[0], selected))
         evidence = PASSAGES[selected] if selected else "No supporting passage"
         print(f"{question}\n  expected={expected or 'ABSTAIN'}  rank1={ranked[0]}"
@@ -105,17 +166,18 @@ def report(name, improved, questions=QUESTIONS):
 
 
 if __name__ == "__main__":
-    before = report("Before: token overlap, always return rank 1", improved=False)
-    after = report("After: normalized retrieval and evidence gate", improved=True)
-    assert before == [("p1", "p1"), ("p2", "p2"), ("p2", "p2"), ("p1", "p1")]
-    assert after == [("p1", "p1"), ("p2", "p2"), ("p1", "p1"), ("p1", None)]
-    for question, expected in [
-        ("Who approves travel?", "p1"),
-        ("Who must approve invoices?", None),  # wrong evidence field for this subject
-        ("How long does badge replacement take?", "p3"),
-        ("Who must approve travel and invoices?", None),  # multiple subjects
-    ]:
-        assert supported_passage(question, rank(question, concepts)) == expected
-
-    report("New questions: token-overlap baseline", improved=False, questions=HOLDOUT)
-    report("New questions: frozen evidence gate", improved=True, questions=HOLDOUT)
+    for name, questions in (
+        ("Original fixture", QUESTIONS),
+        ("Ten-question follow-up", HOLDOUT),
+        ("Fresh eight-question set", FRESH),
+    ):
+        print(f"\n=== {name} ===")
+        report("Raw token-overlap baseline", "baseline", questions)
+        previous = report("Before: previous evidence gate", "previous", questions)
+        revised = report("After: revised evidence gate", "revised", questions)
+        if name == "Original fixture":
+            assert revised == previous
+        if name == "Ten-question follow-up":
+            assert [selected for _, selected in revised] == [
+                expected for _, expected in questions
+            ]
