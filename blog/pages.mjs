@@ -86,6 +86,7 @@ function article(post, base) {
 <a href="#overview">Overview</a><a href="#workflow">Workflow</a><a href="#example">Worked example</a><a href="#references">References</a><a href="#downloads">Downloads</a>
 </nav></aside>
 <div class="prose">
+<section id="overview" class="study-brief"><h2>Study brief</h2><p>${escape(post.desc)}</p><a href="#downloads">Get the companion files</a></section>
 <section id="workflow"><h2>Engineering workflow</h2>
 <figure><img src="${media}workflow.svg" width="840" height="250" alt="" loading="lazy">
 <figcaption>Workflow steps in order.</figcaption></figure><ol class="steps">${workflow}</ol></section>
