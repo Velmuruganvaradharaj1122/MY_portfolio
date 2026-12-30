@@ -183,7 +183,7 @@ def worked_figure(post, index):
             rect(x, 231 - height * 23, 154, height * 23, accent)
             label(x, 269, f"{stars} stars · height {height}", 18)
     elif index == 5:
-        for y, title, note in [(42, "Who approves a trip?", "p1 · travel request approval"), (168, "What is the meal allowance?", "No supporting passage")]:
+        for y, title, note in [(42, "Who may authorize journeys?", "Return p1 · travel request approval"), (168, "What is the meal allowance?", "Abstain · passage gives no allowance")]:
             rect(38, y, 766, 111)
             label(61, y + 43, title)
             label(61, y + 79, note, 18)
