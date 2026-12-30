@@ -73,39 +73,62 @@ function article(post, base) {
     base, path: articlePath(post), title: post.title, description: post.desc,
     image: asset(post, "poster.png"), article: true,
     body: `<article>
-<header class="intro"><p class="topic">${escape(post.topic)} · ${escape(post.project)}</p>
-<h1>${escape(post.title)}</h1><p class="lede">${escape(post.desc)}</p><p>By Velmurugan V</p></header>
+<header class="intro article-intro"><a class="back-link" href="${base}blog/">← All Lab Notes</a><p class="topic">${escape(post.topic)} · ${escape(post.project)}</p>
+<h1>${escape(post.title)}</h1><p class="lede">${escape(post.desc)}</p><p class="byline">By Velmurugan V</p></header>
 <img class="banner" src="${media}banner.webp" width="1200" height="420" alt="">
+<div class="reading-layout">
+<aside class="reading-nav"><nav aria-label="On this page"><strong>On this page</strong>
+<a href="#workflow">Workflow</a><a href="#example">Worked example</a><a href="#references">References</a><a href="#downloads">Downloads</a>
+</nav></aside>
 <div class="prose">
-<section><h2>Engineering workflow</h2>
+<section id="workflow"><h2>Engineering workflow</h2>
 <figure><img src="${media}workflow.svg" width="840" height="250" alt="" loading="lazy">
 <figcaption>Workflow steps in order.</figcaption></figure><ol class="steps">${workflow}</ol></section>
 ${sections}
 ${screenshot}
-<section><h2>Worked example</h2>${illustration}<pre><code>${escape(post.example)}</code></pre></section>
+<section id="example"><h2>Worked example</h2>${illustration}<pre><code>${escape(post.example)}</code></pre></section>
 ${post.demo ? `<p><a href="${post.demo}">Try the live ${escape(post.project)} demo</a></p>` : ""}
-<section><h2>Research and references</h2><ul class="refs">${sources}</ul></section>
-<section><h2>Downloads</h2><ul>
+<section id="references"><h2>Research and references</h2><ul class="refs">${sources}</ul></section>
+<section id="downloads" class="downloads"><h2>Downloads</h2><ul>
 <li><a href="${media}field-guide.md" download>Case study field guide and checklist (Markdown)</a></li>
 <li><a href="${media + post.extra}" download>${escape(post.extraLabel)}</a></li>
 <li><a href="${media}poster.png" download>Social poster (PNG)</a></li>
 </ul></section>
 ${relatedLinks ? `<section><h2>Related Lab Notes</h2><ul>${relatedLinks}</ul></section>` : ""}
 <p><a href="${base}blog/">All Lab Notes</a></p>
-</div></article>`
+</div></div></article>`
   });
 }
 
 function pages(base) {
-  const cards = collection => collection.map(post => `<li><img src="${base + asset(post, "banner.webp")}" width="1200" height="420" alt="" loading="lazy">
-<div><p class="topic">${escape(post.topic)} · ${escape(post.project)}</p>
-<h2><a href="${base + articlePath(post)}">${escape(post.title)}</a></h2><p>${escape(post.desc)}</p></div></li>`).join("");
+  const cards = collection => collection.map(post => `<li class="article-card" data-topic="${escape(post.topic)}">
+<a class="article-link" href="${base + articlePath(post)}">
+<div class="card-copy"><p class="topic">${escape(post.topic)} <span>${escape(post.project)}</span></p>
+<h3>${escape(post.title)}</h3><p>${escape(post.desc)}</p></div>
+<span class="read-link" aria-hidden="true">↗</span></a></li>`).join("");
+  const featured = posts.find(post => post.slug === "reproducible-rag-evaluation");
   const description = "Technical case studies and practical workflows from the AI & Software Engineering Lab.";
-  const index = page({ base, path: "blog/", title: "Lab Notes", description, image: asset(posts[0], "poster.png"),
-    body: `<header class="intro"><p class="topic">AI &amp; Software Engineering Lab</p><h1>Lab Notes</h1>
-<p class="lede">${escape(description)}</p></header>
-<section aria-labelledby="followups"><h2 id="followups">Follow-up studies</h2><ul class="cards">${cards(posts.filter(post => post.figure))}</ul></section>
-<section aria-labelledby="launch"><h2 id="launch">Launch collection</h2><ul class="cards">${cards(posts.filter(post => !post.figure))}</ul></section>` });
+  const topics = [...new Set(posts.map(post => post.topic))].sort();
+  const index = page({ base, path: "blog/", title: "Lab Notes", description, image: asset(featured, "poster.png"),
+    body: `<header class="intro index-intro"><h1>Lab Notes</h1><p class="lede">${escape(description)}</p></header>
+<section class="feature" aria-labelledby="featured-title">
+<div class="feature-copy"><p class="topic">Featured study <span>${escape(featured.project)}</span></p>
+<h2 id="featured-title">${escape(featured.title)}</h2><p>${escape(featured.desc)}</p>
+<a class="feature-link" href="${base + articlePath(featured)}">Read featured study <span aria-hidden="true">↗</span></a></div>
+<figure class="feature-figure"><img src="${base + asset(featured, "example.svg")}" width="840" height="325" alt="">
+<figcaption>Retrieval example from the study</figcaption></figure>
+</section>
+<section class="library" aria-labelledby="library-title">
+<div class="library-bar"><h2 id="library-title">Article index</h2><p class="article-count" role="status">${posts.length} articles</p></div>
+<div class="library-layout">
+<div class="filters" hidden><label>Search articles<input type="search" placeholder="Title, project, or keyword"></label>
+<label>Topic<select><option value="">All topics</option>${topics.map(topic => `<option>${escape(topic)}</option>`).join("")}</select></label></div>
+<div class="results">
+<p class="empty-state" hidden>No articles match your search. Try a different title or topic.</p>
+<div class="collection"><h3>Follow-up studies</h3><ul class="cards">${cards(posts.filter(post => post.figure))}</ul></div>
+<div class="collection"><h3>Launch collection</h3><ul class="cards">${cards(posts.filter(post => !post.figure))}</ul></div>
+</div></div></section>
+<script src="${base}blog/media/library.js" defer></script>` });
   return new Map([["blog/", index], ...posts.map(post => [articlePath(post), article(post, base)])]);
 }
 
