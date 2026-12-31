@@ -324,6 +324,22 @@ def badge_supply_evidence(question, ranked):
     return working_day_evidence(question, ranked)
 
 
+TURNAROUND_TIME = re.compile(r"\bturnaround time\b", re.I)
+BADGE_PRINTER_DISCONNECTED = re.compile(
+    r"\bbadge[\s-]+printer\s+(?:(?:is|was|has been)\s+)?(?:disconnected|unplugged)\b"
+    r"|\b(?:disconnected|unplugged)\s+badge[\s-]+printer\b",
+    re.I,
+)
+
+
+def badge_turnaround_evidence(question, ranked):
+    if {"badge", "replacement"} <= permission_concepts(question):
+        if BADGE_PRINTER_DISCONNECTED.search(question):
+            return None
+        question = TURNAROUND_TIME.sub("how long", question)
+    return badge_supply_evidence(question, ranked)
+
+
 METHODS = {
     "baseline": (tokens, lambda question, ranked: ranked[0]),
     "previous": (concepts, supported_passage),
@@ -337,6 +353,7 @@ METHODS = {
     "portal": (permission_concepts, portal_evidence),
     "working_day": (permission_concepts, working_day_evidence),
     "badge_supply": (permission_concepts, badge_supply_evidence),
+    "badge_turnaround": (permission_concepts, badge_turnaround_evidence),
 }
 
 
@@ -483,6 +500,19 @@ INK_FRESH = (
 )
 
 
+# New wording evaluated with turnaround and disconnection checks frozen.
+TURNAROUND_FRESH = (
+    ("What turnaround time should I expect for badge replacement?", "p3"),
+    ("When will my replacement badge be ready?", "p3"),
+    ("Whose authorization is needed for business travel?", "p1"),
+    ("What is the retention period for signed service invoices?", "p2"),
+    ("How long does badge replacement take if the badge printer has been unplugged?", None),
+    ("How long does replacing a badge take if the badge printer runs out of paper?", None),
+    ("How long does it take to replace a badge during a public holiday?", None),
+    ("Who can sign off on a work trip when the manager is absent?", None),
+)
+
+
 if __name__ == "__main__":
     for name, questions in (
         ("Original fixture", QUESTIONS),
@@ -496,7 +526,8 @@ if __name__ == "__main__":
         ("Permission and help-desk set", PERMISSION_FRESH),
         ("Ticketing portal set", PORTAL_FRESH),
         ("Working-day and printer set", PRINTER_FRESH),
-        ("Fresh business-day and ink set", INK_FRESH),
+        ("Business-day and ink set", INK_FRESH),
+        ("Fresh turnaround and disconnected-printer set", TURNAROUND_FRESH),
     ):
         print(f"\n=== {name} ===")
         report("Raw token-overlap baseline", "baseline", questions)
@@ -509,11 +540,12 @@ if __name__ == "__main__":
         report("Authorization and office-shutdown revision", "shutdown", questions)
         report("Permission and help-desk closure revision", "permission", questions)
         report("Ticketing portal outage revision", "portal", questions)
-        before = report("Before: working-day and printer-jam checks", "working_day", questions)
-        after = report("After: business-day and printer-ink checks", "badge_supply", questions)
-        if questions in (QUESTIONS, HOLDOUT, FRESH, NEW_FRESH, LATEST_FRESH, CLEARANCE_FRESH, HOLIDAY_FRESH, SHUTDOWN_FRESH, PERMISSION_FRESH, PORTAL_FRESH):
+        report("Working-day and printer-jam revision", "working_day", questions)
+        before = report("Before: business-day and printer-ink checks", "badge_supply", questions)
+        after = report("After: turnaround-time and printer-connection checks", "badge_turnaround", questions)
+        if questions in (QUESTIONS, HOLDOUT, FRESH, NEW_FRESH, LATEST_FRESH, CLEARANCE_FRESH, HOLIDAY_FRESH, SHUTDOWN_FRESH, PERMISSION_FRESH, PORTAL_FRESH, PRINTER_FRESH):
             assert after == before
-        if questions == PRINTER_FRESH:
+        if questions == INK_FRESH:
             assert [selected for _, selected in after] == [
                 expected for _, expected in questions
             ]
