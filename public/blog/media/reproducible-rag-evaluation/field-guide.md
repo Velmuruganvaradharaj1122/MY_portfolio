@@ -11,7 +11,7 @@ Lab Notes · DocNexa
 
 ## Exercise
 
-Run the Python companion to compare all four sets. Check the top-ranked passage and evidence decision separately, especially for questions about alternate approvers and post-rejection escalation.
+Run the Python companion to compare all five sets. Look at the distinction between ranking and returning evidence, then inspect the fresh failures on clearance wording and the weekend qualifier.
 
 ```text
 Same four synthetic questions
@@ -40,6 +40,14 @@ Original fixture        3/3 → 3/3   3/3 → 3/3         1/1 → 1/1
 Ten-question follow-up  5/5 → 5/5   5/5 → 5/5         5/5 → 5/5
 Prior eight questions   4/4 → 4/4   3/4 → 4/4         3/4 → 4/4
 New eight questions     4/4 → 4/4   1/4 → 2/4         3/4 → 3/4
+
+Green-light, badge, and rejection revision · before → after
+Set                     Hit@1       Correct evidence  Correct abstentions
+Original fixture        3/3 → 3/3   3/3 → 3/3         1/1 → 1/1
+Ten-question follow-up  5/5 → 5/5   5/5 → 5/5         5/5 → 5/5
+First eight questions   4/4 → 4/4   4/4 → 4/4         4/4 → 4/4
+Second eight questions  4/4 → 4/4   2/4 → 4/4         3/4 → 4/4
+Fresh eight questions   4/4 → 4/4   1/4 → 3/4         3/4 → 3/4
 ```
 
 ## Review checklist

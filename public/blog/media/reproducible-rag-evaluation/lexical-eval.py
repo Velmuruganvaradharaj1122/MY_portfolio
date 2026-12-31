@@ -157,11 +157,36 @@ def current_evidence(question, ranked):
     return revised_evidence(normalized, ranked)
 
 
+GREEN_LIGHT = re.compile(r"\bgreen[\s-]+light(?:s|ed|ing)?\b", re.I)
+REPLACING = re.compile(r"\breplac(?:ing|es|ed)\b", re.I)
+PRIOR_REJECTION = re.compile(
+    r"\b(?:after|once|if|when)\b[^.!?]*\bmanager\b[^.!?]*"
+    r"\b(?:reject(?:s|ed)?|den(?:y|ies|ied)|declin(?:e|es|ed))\b",
+    re.I,
+)
+
+
+def latest_question(text):
+    return REPLACING.sub("replacement", GREEN_LIGHT.sub("approve", text))
+
+
+def latest_concepts(text):
+    return current_concepts(latest_question(text))
+
+
+def latest_evidence(question, ranked):
+    normalized = latest_question(question)
+    if "travel" in latest_concepts(normalized) and PRIOR_REJECTION.search(normalized):
+        return None
+    return current_evidence(normalized, ranked)
+
+
 METHODS = {
     "baseline": (tokens, lambda question, ranked: ranked[0]),
     "previous": (concepts, supported_passage),
     "revised": (revised_concepts, revised_evidence),
     "current": (current_concepts, current_evidence),
+    "latest": (latest_concepts, latest_evidence),
 }
 
 
@@ -204,21 +229,36 @@ NEW_FRESH = (
 )
 
 
+# New wording, with rules frozen and the original source passages unchanged.
+LATEST_FRESH = (
+    ("Who green lights business travel?", "p1"),
+    ("How many days does it take when a badge is replaced?", "p3"),
+    ("What is the retention period for a signed invoice?", "p2"),
+    ("Who clears employees for business trips?", "p1"),
+    ("Who green-lights travel once the manager denies it?", None),
+    ("How long does badge replacement take on weekends?", None),
+    ("Who approves a work trip if the manager is out of office?", None),
+    ("How long do invoices without a signature stay in the archive?", None),
+)
+
+
 if __name__ == "__main__":
     for name, questions in (
         ("Original fixture", QUESTIONS),
         ("Ten-question follow-up", HOLDOUT),
-        ("Prior eight-question set", FRESH),
-        ("New eight-question set", NEW_FRESH),
+        ("First eight-question set", FRESH),
+        ("Second eight-question set", NEW_FRESH),
+        ("Fresh eight-question set", LATEST_FRESH),
     ):
         print(f"\n=== {name} ===")
         report("Raw token-overlap baseline", "baseline", questions)
         report("First evidence gate", "previous", questions)
-        before = report("Before: prior revision", "revised", questions)
-        after = report("After: sign-off and availability checks", "current", questions)
-        if name in ("Original fixture", "Ten-question follow-up"):
+        report("Paraphrase and qualifier revision", "revised", questions)
+        before = report("Before: sign-off and availability checks", "current", questions)
+        after = report("After: green-light, badge, and rejection checks", "latest", questions)
+        if name in ("Original fixture", "Ten-question follow-up", "First eight-question set"):
             assert after == before
-        if name == "Prior eight-question set":
+        if name == "Second eight-question set":
             assert [selected for _, selected in after] == [
                 expected for _, expected in questions
             ]
