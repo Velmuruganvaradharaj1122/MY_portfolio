@@ -11,7 +11,7 @@ Lab Notes · DocNexa
 
 ## Exercise
 
-Run the Python companion to compare all three sets. Inspect rank versus returned evidence for the fresh sign-off and manager-unavailable questions. Treat the fresh set as a question-level check on the same corpus.
+Run the Python companion to compare all four sets. Check the top-ranked passage and evidence decision separately, especially for questions about alternate approvers and post-rejection escalation.
 
 ```text
 Same four synthetic questions
@@ -33,6 +33,13 @@ Set                     Hit@1       Correct evidence  Correct abstentions
 Original fixture        3/3 → 3/3   3/3 → 3/3         1/1 → 1/1
 Ten-question follow-up  5/5 → 5/5   3/5 → 5/5         3/5 → 5/5
 Fresh eight questions   4/4 → 4/4   0/4 → 3/4         3/4 → 3/4
+
+Sign-off and availability revision · before → after
+Set                     Hit@1       Correct evidence  Correct abstentions
+Original fixture        3/3 → 3/3   3/3 → 3/3         1/1 → 1/1
+Ten-question follow-up  5/5 → 5/5   5/5 → 5/5         5/5 → 5/5
+Prior eight questions   4/4 → 4/4   3/4 → 4/4         3/4 → 4/4
+New eight questions     4/4 → 4/4   1/4 → 2/4         3/4 → 3/4
 ```
 
 ## Review checklist

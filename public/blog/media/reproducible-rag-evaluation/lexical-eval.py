@@ -133,10 +133,35 @@ def revised_evidence(question, ranked):
     return None
 
 
+SIGN_OFF = re.compile(r"\bsign(?:s|ed|ing)?[\s-]+off\b", re.I)
+ABSENT_APPROVER = re.compile(
+    r"\b(?:if|when|while)\b[^.!?]*\bmanager\b[^.!?]*"
+    r"\b(?:unavailable|absent|away|out of (?:the )?office|on leave)\b",
+    re.I,
+)
+
+
+def current_question(question):
+    return SIGN_OFF.sub("approve", question)
+
+
+def current_concepts(text):
+    return revised_concepts(current_question(text))
+
+
+def current_evidence(question, ranked):
+    normalized = current_question(question)
+    if ("travel" in current_concepts(normalized)
+            and ABSENT_APPROVER.search(normalized)):
+        return None
+    return revised_evidence(normalized, ranked)
+
+
 METHODS = {
     "baseline": (tokens, lambda question, ranked: ranked[0]),
     "previous": (concepts, supported_passage),
     "revised": (revised_concepts, revised_evidence),
+    "current": (current_concepts, current_evidence),
 }
 
 
@@ -165,19 +190,35 @@ def report(name, method, questions=QUESTIONS):
     return results
 
 
+# Labels refer to the same three source passages. This set was evaluated
+# after freezing the sign-off and manager-availability rules.
+NEW_FRESH = (
+    ("Who signs off on work trips?", "p1"),
+    ("Who is authorized to green-light business trips?", "p1"),
+    ("How many years must a signed invoice be retained?", "p2"),
+    ("How long does replacing a badge take?", "p3"),
+    ("Who signs off on travel when the manager is on leave?", None),
+    ("Who approves travel after the manager rejects it?", None),
+    ("How long should unsigned invoices be kept?", None),
+    ("What is the fee for a badge replacement?", None),
+)
+
+
 if __name__ == "__main__":
     for name, questions in (
         ("Original fixture", QUESTIONS),
         ("Ten-question follow-up", HOLDOUT),
-        ("Fresh eight-question set", FRESH),
+        ("Prior eight-question set", FRESH),
+        ("New eight-question set", NEW_FRESH),
     ):
         print(f"\n=== {name} ===")
         report("Raw token-overlap baseline", "baseline", questions)
-        previous = report("Before: previous evidence gate", "previous", questions)
-        revised = report("After: revised evidence gate", "revised", questions)
-        if name == "Original fixture":
-            assert revised == previous
-        if name == "Ten-question follow-up":
-            assert [selected for _, selected in revised] == [
+        report("First evidence gate", "previous", questions)
+        before = report("Before: prior revision", "revised", questions)
+        after = report("After: sign-off and availability checks", "current", questions)
+        if name in ("Original fixture", "Ten-question follow-up"):
+            assert after == before
+        if name == "Prior eight-question set":
+            assert [selected for _, selected in after] == [
                 expected for _, expected in questions
             ]
