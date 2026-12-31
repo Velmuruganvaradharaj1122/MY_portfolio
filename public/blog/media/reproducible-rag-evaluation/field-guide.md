@@ -11,7 +11,7 @@ Lab Notes · DocNexa
 
 ## Exercise
 
-Run the Python companion to repeat all ten sets. Compare ranking and returned evidence for the working-day, portal outage, and printer scenarios.
+Run the Python companion to reproduce all eleven sets. Compare the evidence decisions for working versus business days and jammed versus out-of-ink printers.
 
 ```text
 Same four synthetic questions
@@ -90,6 +90,12 @@ Set                         Hit@1       Correct evidence  Correct abstentions
 Eight earlier sets combined 32/32→32/32 32/32 → 32/32     30/30 → 30/30
 Permission and help desk     4/4 → 4/4   4/4 → 4/4         3/4 → 4/4
 Fresh eight questions        4/4 → 4/4   3/4 → 3/4         2/4 → 3/4
+
+Working-day and printer-jam revision · before → after
+Set                         Hit@1       Correct evidence  Correct abstentions
+Nine earlier sets combined  36/36→36/36 36/36 → 36/36     34/34 → 34/34
+Ticketing portal set         4/4 → 4/4   3/4 → 4/4         3/4 → 4/4
+Fresh eight questions        4/4 → 4/4   2/4 → 3/4         2/4 → 3/4
 ```
 
 ## Review checklist

@@ -288,6 +288,26 @@ def portal_evidence(question, ranked):
     return permission_evidence(question, ranked)
 
 
+WORKING_DAYS = re.compile(r"\bhow many working days\b", re.I)
+BADGE_PRINTER_JAM = re.compile(
+    r"\bbadge[\s-]+printer\s+(?:(?:is|was|has)\s+)?jam(?:med|s)?\b"
+    r"|\bjammed\s+badge[\s-]+printer\b",
+    re.I,
+)
+
+
+def normalize_working_days(question):
+    if {"badge", "replacement"} <= permission_concepts(question):
+        return WORKING_DAYS.sub("how many days", question)
+    return question
+
+
+def working_day_evidence(question, ranked):
+    if {"badge", "replacement"} <= permission_concepts(question) and BADGE_PRINTER_JAM.search(question):
+        return None
+    return portal_evidence(normalize_working_days(question), ranked)
+
+
 METHODS = {
     "baseline": (tokens, lambda question, ranked: ranked[0]),
     "previous": (concepts, supported_passage),
@@ -299,6 +319,7 @@ METHODS = {
     "shutdown": (shutdown_concepts, shutdown_evidence),
     "permission": (permission_concepts, permission_evidence),
     "portal": (permission_concepts, portal_evidence),
+    "working_day": (permission_concepts, working_day_evidence),
 }
 
 
@@ -419,6 +440,19 @@ PORTAL_FRESH = (
 )
 
 
+# New wording evaluated with both badge rules frozen.
+PRINTER_FRESH = (
+    ("How many working days are needed for a replacement badge?", "p3"),
+    ("How many business days does a replacement badge take?", "p3"),
+    ("Who authorizes a work trip?", "p1"),
+    ("What is the retention period for signed customer invoices?", "p2"),
+    ("How long does badge replacement take with a jammed badge printer?", None),
+    ("How long does badge replacement take if the badge printer runs out of ink?", None),
+    ("How long does replacing a badge take if the ticketing portal is unavailable?", None),
+    ("Who approves a work trip after the manager declines it?", None),
+)
+
+
 if __name__ == "__main__":
     for name, questions in (
         ("Original fixture", QUESTIONS),
@@ -430,7 +464,8 @@ if __name__ == "__main__":
         ("Granted-clearance and holiday set", HOLIDAY_FRESH),
         ("Authorization and office-shutdown set", SHUTDOWN_FRESH),
         ("Permission and help-desk set", PERMISSION_FRESH),
-        ("Fresh ticketing portal set", PORTAL_FRESH),
+        ("Ticketing portal set", PORTAL_FRESH),
+        ("Fresh working-day and printer set", PRINTER_FRESH),
     ):
         print(f"\n=== {name} ===")
         report("Raw token-overlap baseline", "baseline", questions)
@@ -441,11 +476,12 @@ if __name__ == "__main__":
         report("Clearance and weekend revision", "clearance", questions)
         report("Granted-clearance and holiday revision", "holiday", questions)
         report("Authorization and office-shutdown revision", "shutdown", questions)
-        before = report("Before: permission and help-desk closure checks", "permission", questions)
-        after = report("After: ticketing portal outage check", "portal", questions)
-        if questions in (QUESTIONS, HOLDOUT, FRESH, NEW_FRESH, LATEST_FRESH, CLEARANCE_FRESH, HOLIDAY_FRESH, SHUTDOWN_FRESH):
+        report("Permission and help-desk closure revision", "permission", questions)
+        before = report("Before: ticketing portal outage check", "portal", questions)
+        after = report("After: working-day and printer-jam checks", "working_day", questions)
+        if questions in (QUESTIONS, HOLDOUT, FRESH, NEW_FRESH, LATEST_FRESH, CLEARANCE_FRESH, HOLIDAY_FRESH, SHUTDOWN_FRESH, PERMISSION_FRESH):
             assert after == before
-        if questions == PERMISSION_FRESH:
+        if questions == PORTAL_FRESH:
             assert [selected for _, selected in after] == [
                 expected for _, expected in questions
             ]
