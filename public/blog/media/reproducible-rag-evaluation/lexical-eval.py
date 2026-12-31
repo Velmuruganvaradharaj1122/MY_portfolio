@@ -203,6 +203,29 @@ def clearance_evidence(question, ranked):
     return latest_evidence(normalize_clearance(question), ranked)
 
 
+GRANT_CLEARANCE = re.compile(
+    r"\bgrant(?:s|ed|ing)?\s+(?:(?:staff|employees?)\s+)?clearance\s+for\b",
+    re.I,
+)
+PUBLIC_HOLIDAY = re.compile(r"\b(?:public|bank|statutory)[\s-]+holidays?\b", re.I)
+
+
+def normalize_granted_clearance(question):
+    if "travel" in clearance_concepts(question):
+        return GRANT_CLEARANCE.sub("approve", question)
+    return question
+
+
+def holiday_concepts(text):
+    return clearance_concepts(normalize_granted_clearance(text))
+
+
+def holiday_evidence(question, ranked):
+    if {"badge", "replacement"} <= clearance_concepts(question) and PUBLIC_HOLIDAY.search(question):
+        return None
+    return clearance_evidence(normalize_granted_clearance(question), ranked)
+
+
 METHODS = {
     "baseline": (tokens, lambda question, ranked: ranked[0]),
     "previous": (concepts, supported_passage),
@@ -210,6 +233,7 @@ METHODS = {
     "current": (current_concepts, current_evidence),
     "latest": (latest_concepts, latest_evidence),
     "clearance": (clearance_concepts, clearance_evidence),
+    "holiday": (holiday_concepts, holiday_evidence),
 }
 
 
@@ -278,6 +302,19 @@ CLEARANCE_FRESH = (
 )
 
 
+# Wording evaluated after freezing the grant-clearance and holiday checks.
+HOLIDAY_FRESH = (
+    ("Who grants employees clearance for business travel?", "p1"),
+    ("Whose authorization is required for a work trip?", "p1"),
+    ("How long does replacing a lost badge take?", "p3"),
+    ("What is the retention period for signed vendor invoices?", "p2"),
+    ("How long does replacing a badge take during a bank holiday?", None),
+    ("How long does replacing a badge take during an office shutdown?", None),
+    ("Who grants clearance for work trips when the manager is on leave?", None),
+    ("How long are unsigned invoices archived?", None),
+)
+
+
 if __name__ == "__main__":
     for name, questions in (
         ("Original fixture", QUESTIONS),
@@ -285,18 +322,20 @@ if __name__ == "__main__":
         ("First eight-question set", FRESH),
         ("Second eight-question set", NEW_FRESH),
         ("Third eight-question set", LATEST_FRESH),
-        ("Fresh clearance and weekend set", CLEARANCE_FRESH),
+        ("Clearance and weekend set", CLEARANCE_FRESH),
+        ("Fresh granted-clearance and holiday set", HOLIDAY_FRESH),
     ):
         print(f"\n=== {name} ===")
         report("Raw token-overlap baseline", "baseline", questions)
         report("First evidence gate", "previous", questions)
         report("Paraphrase and qualifier revision", "revised", questions)
         report("Sign-off and availability revision", "current", questions)
-        before = report("Before: green-light, badge, and rejection checks", "latest", questions)
-        after = report("After: clearance and weekend checks", "clearance", questions)
-        if questions in (QUESTIONS, HOLDOUT, FRESH, NEW_FRESH):
+        report("Green-light, badge, and rejection revision", "latest", questions)
+        before = report("Before: clearance and weekend checks", "clearance", questions)
+        after = report("After: granted-clearance and holiday checks", "holiday", questions)
+        if questions in (QUESTIONS, HOLDOUT, FRESH, NEW_FRESH, LATEST_FRESH):
             assert after == before
-        if questions == LATEST_FRESH:
+        if questions == CLEARANCE_FRESH:
             assert [selected for _, selected in after] == [
                 expected for _, expected in questions
             ]

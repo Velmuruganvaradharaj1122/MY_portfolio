@@ -11,7 +11,7 @@ Lab Notes · DocNexa
 
 ## Exercise
 
-Run the Python companion to compare all six sets. Inspect the returned evidence for the fresh clearance and calendar questions separately from retrieval rank.
+Run the Python companion to compare all seven sets. Inspect both rank and the evidence decision for authorization wording and questions about office closures.
 
 ```text
 Same four synthetic questions
@@ -57,6 +57,16 @@ First eight questions   4/4 → 4/4   4/4 → 4/4         4/4 → 4/4
 Second eight questions  4/4 → 4/4   4/4 → 4/4         4/4 → 4/4
 Third eight questions   4/4 → 4/4   3/4 → 4/4         3/4 → 4/4
 Fresh eight questions   4/4 → 4/4   2/4 → 3/4         2/4 → 3/4
+
+Granted-clearance and public-holiday revision · before → after
+Set                        Hit@1       Correct evidence  Correct abstentions
+Original fixture           3/3 → 3/3   3/3 → 3/3         1/1 → 1/1
+Ten-question follow-up     5/5 → 5/5   5/5 → 5/5         5/5 → 5/5
+First eight questions      4/4 → 4/4   4/4 → 4/4         4/4 → 4/4
+Second eight questions     4/4 → 4/4   4/4 → 4/4         4/4 → 4/4
+Third eight questions      4/4 → 4/4   4/4 → 4/4         4/4 → 4/4
+Clearance and weekend set  4/4 → 4/4   3/4 → 4/4         3/4 → 4/4
+Fresh eight questions      4/4 → 4/4   2/4 → 3/4         2/4 → 3/4
 ```
 
 ## Review checklist
