@@ -11,7 +11,7 @@ Lab Notes · DocNexa
 
 ## Exercise
 
-Run the Python companion to reproduce all thirteen sets. Inspect evidence decisions for readiness wording and for printers that are unplugged versus out of paper.
+Run the Python companion to reproduce all fourteen sets. Compare the evidence decisions for readiness and expected receipt, and for printers that are out of paper versus those with a broken tray.
 
 ```text
 Same four synthetic questions
@@ -108,6 +108,12 @@ Set                             Hit@1       Correct evidence  Correct abstention
 Eleven earlier sets combined    44/44→44/44 44/44 → 44/44     42/42 → 42/42
 Business-day and ink set         4/4 → 4/4   3/4 → 4/4         3/4 → 4/4
 Fresh eight questions            4/4 → 4/4   2/4 → 3/4         2/4 → 3/4
+
+Badge readiness and printer paper revision · before → after
+Set                               Hit@1       Correct evidence  Correct abstentions
+Twelve earlier sets combined      48/48→48/48 48/48 → 48/48     46/46 → 46/46
+Turnaround and disconnected set    4/4 → 4/4   3/4 → 4/4         3/4 → 4/4
+Fresh eight questions              4/4 → 4/4   2/4 → 3/4         2/4 → 3/4
 ```
 
 ## Review checklist
