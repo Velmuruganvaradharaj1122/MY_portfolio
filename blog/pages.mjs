@@ -20,6 +20,9 @@ function page({ base, path, title, description, image, body, article = false }) 
 <title>${fullTitle}</title>
 <meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${url}">
+<link rel="stylesheet" href="${base}portfolio-theme.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<script src="${base}blog/media/theme.js"></script>
 <link rel="stylesheet" href="${base}blog/media/lab-notes.css">
 <meta property="og:type" content="${article ? "article" : "website"}">
 <meta property="og:title" content="${fullTitle}">
@@ -32,7 +35,8 @@ function page({ base, path, title, description, image, body, article = false }) 
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <header class="site-header"><nav aria-label="Main navigation">
-<a href="${base}">Velmurugan V</a><a href="${base}#projects">Projects</a><a href="${base}blog/"${article ? "" : ' aria-current="page"'}>Lab Notes</a>
+<a class="brand" href="${base}">Velmurugan<span>.</span></a><a href="${base}#projects">Projects</a><a href="${base}blog/"${article ? "" : ' aria-current="page"'}>Lab Notes</a>
+<button type="button" class="theme-toggle" hidden>Dark mode</button>
 </nav></header>
 <main id="content" tabindex="-1">${body}</main>
 <footer>Lab Notes by Velmurugan V · <a href="${base}#projects">AI &amp; Software Engineering Lab</a></footer>
