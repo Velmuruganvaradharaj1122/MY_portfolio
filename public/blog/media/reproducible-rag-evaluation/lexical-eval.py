@@ -181,12 +181,35 @@ def latest_evidence(question, ranked):
     return current_evidence(normalized, ranked)
 
 
+TRAVEL_CLEARANCE = re.compile(
+    r"\bclear(?:s|ed|ing)?\s+(?:employees?|staff|workers?)\s+for\b", re.I
+)
+WEEKEND = re.compile(r"\b(?:weekends?|saturdays?|sundays?)\b", re.I)
+
+
+def normalize_clearance(question):
+    if "travel" in latest_concepts(question):
+        return TRAVEL_CLEARANCE.sub("approve", question)
+    return question
+
+
+def clearance_concepts(text):
+    return latest_concepts(normalize_clearance(text))
+
+
+def clearance_evidence(question, ranked):
+    if {"badge", "replacement"} <= latest_concepts(question) and WEEKEND.search(question):
+        return None
+    return latest_evidence(normalize_clearance(question), ranked)
+
+
 METHODS = {
     "baseline": (tokens, lambda question, ranked: ranked[0]),
     "previous": (concepts, supported_passage),
     "revised": (revised_concepts, revised_evidence),
     "current": (current_concepts, current_evidence),
     "latest": (latest_concepts, latest_evidence),
+    "clearance": (clearance_concepts, clearance_evidence),
 }
 
 
@@ -242,23 +265,38 @@ LATEST_FRESH = (
 )
 
 
+# New wording evaluated with the clearance and weekend checks frozen.
+CLEARANCE_FRESH = (
+    ("Who clears staff for work trips?", "p1"),
+    ("Who grants clearance for a work trip?", "p1"),
+    ("How many days does it take to replace a badge?", "p3"),
+    ("What is the retention period for signed invoices?", "p2"),
+    ("How long does a replacement badge take on Saturday?", None),
+    ("How long does badge replacement take on public holidays?", None),
+    ("Who clears staff for travel if the manager is unavailable?", None),
+    ("How long should unsigned invoices be retained?", None),
+)
+
+
 if __name__ == "__main__":
     for name, questions in (
         ("Original fixture", QUESTIONS),
         ("Ten-question follow-up", HOLDOUT),
         ("First eight-question set", FRESH),
         ("Second eight-question set", NEW_FRESH),
-        ("Fresh eight-question set", LATEST_FRESH),
+        ("Third eight-question set", LATEST_FRESH),
+        ("Fresh clearance and weekend set", CLEARANCE_FRESH),
     ):
         print(f"\n=== {name} ===")
         report("Raw token-overlap baseline", "baseline", questions)
         report("First evidence gate", "previous", questions)
         report("Paraphrase and qualifier revision", "revised", questions)
-        before = report("Before: sign-off and availability checks", "current", questions)
-        after = report("After: green-light, badge, and rejection checks", "latest", questions)
-        if name in ("Original fixture", "Ten-question follow-up", "First eight-question set"):
+        report("Sign-off and availability revision", "current", questions)
+        before = report("Before: green-light, badge, and rejection checks", "latest", questions)
+        after = report("After: clearance and weekend checks", "clearance", questions)
+        if questions in (QUESTIONS, HOLDOUT, FRESH, NEW_FRESH):
             assert after == before
-        if name == "Second eight-question set":
+        if questions == LATEST_FRESH:
             assert [selected for _, selected in after] == [
                 expected for _, expected in questions
             ]
