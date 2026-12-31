@@ -373,6 +373,23 @@ def badge_receipt_evidence(question, ranked):
     return badge_readiness_evidence(question, ranked)
 
 
+USUAL_WAIT = re.compile(r"\b(?:usual|typical|normal|standard)\s+wait(?:ing time)?\b", re.I)
+WORN_FEED_ROLLERS = re.compile(
+    r"\bfeed rollers?\s+(?:(?:is|are|was|were)\s+)?worn(?:[\s-]+out)?\b"
+    r"|\bworn(?:[\s-]+out)?\s+feed rollers?\b",
+    re.I,
+)
+
+
+def badge_wait_evidence(question, ranked):
+    if {"badge", "replacement"} <= permission_concepts(question):
+        if WORN_FEED_ROLLERS.search(question):
+            return None
+        if USUAL_WAIT.search(question):
+            question += " How long does badge replacement take?"
+    return badge_receipt_evidence(question, ranked)
+
+
 METHODS = {
     "baseline": (tokens, lambda question, ranked: ranked[0]),
     "previous": (concepts, supported_passage),
@@ -389,6 +406,7 @@ METHODS = {
     "badge_turnaround": (permission_concepts, badge_turnaround_evidence),
     "badge_readiness": (permission_concepts, badge_readiness_evidence),
     "badge_receipt": (permission_concepts, badge_receipt_evidence),
+    "badge_wait": (permission_concepts, badge_wait_evidence),
 }
 
 
@@ -574,6 +592,19 @@ TRAY_FRESH = (
 )
 
 
+# New wording evaluated after freezing the wait and feed-roller checks.
+ROLLER_FRESH = (
+    ("What is the typical waiting time for a replacement badge?", "p3"),
+    ("What is the lead time for a replacement badge?", "p3"),
+    ("Who authorizes employee business travel?", "p1"),
+    ("How many years should we archive signed maintenance invoices?", "p2"),
+    ("How long does badge replacement take with worn-out feed rollers in the printer?", None),
+    ("How long does replacing a badge take if the printer feed rollers are slipping?", None),
+    ("What is the turnaround time for badge replacement if the printer is out of paper?", None),
+    ("Who signs off on a trip when the manager is unavailable?", None),
+)
+
+
 if __name__ == "__main__":
     for name, questions in (
         ("Original fixture", QUESTIONS),
@@ -590,7 +621,8 @@ if __name__ == "__main__":
         ("Business-day and ink set", INK_FRESH),
         ("Turnaround and disconnected-printer set", TURNAROUND_FRESH),
         ("Readiness and paper set", PAPER_FRESH),
-        ("Fresh receipt and paper-tray set", TRAY_FRESH),
+        ("Receipt and paper-tray set", TRAY_FRESH),
+        ("Fresh wait and feed-roller set", ROLLER_FRESH),
     ):
         print(f"\n=== {name} ===")
         report("Raw token-overlap baseline", "baseline", questions)
@@ -606,11 +638,12 @@ if __name__ == "__main__":
         report("Working-day and printer-jam revision", "working_day", questions)
         report("Business-day and printer-ink revision", "badge_supply", questions)
         report("Turnaround-time and printer-connection revision", "badge_turnaround", questions)
-        before = report("Before: readiness and printer-paper checks", "badge_readiness", questions)
-        after = report("After: expected-receipt and broken-tray checks", "badge_receipt", questions)
-        if questions in (QUESTIONS, HOLDOUT, FRESH, NEW_FRESH, LATEST_FRESH, CLEARANCE_FRESH, HOLIDAY_FRESH, SHUTDOWN_FRESH, PERMISSION_FRESH, PORTAL_FRESH, PRINTER_FRESH, INK_FRESH, TURNAROUND_FRESH):
+        report("Readiness and printer-paper revision", "badge_readiness", questions)
+        before = report("Before: expected-receipt and broken-tray checks", "badge_receipt", questions)
+        after = report("After: usual-wait and worn-feed-roller checks", "badge_wait", questions)
+        if questions in (QUESTIONS, HOLDOUT, FRESH, NEW_FRESH, LATEST_FRESH, CLEARANCE_FRESH, HOLIDAY_FRESH, SHUTDOWN_FRESH, PERMISSION_FRESH, PORTAL_FRESH, PRINTER_FRESH, INK_FRESH, TURNAROUND_FRESH, PAPER_FRESH):
             assert after == before
-        if questions == PAPER_FRESH:
+        if questions == TRAY_FRESH:
             assert [selected for _, selected in after] == [
                 expected for _, expected in questions
             ]

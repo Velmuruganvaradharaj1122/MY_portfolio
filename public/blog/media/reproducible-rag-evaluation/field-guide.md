@@ -11,7 +11,7 @@ Lab Notes · DocNexa
 
 ## Exercise
 
-Run the Python companion to reproduce all fifteen sets. Inspect the evidence decisions for usual-wait phrasing and questions about broken trays versus worn feed rollers.
+Run the Python companion to reproduce all sixteen sets. Compare the evidence decisions for usual-wait versus lead-time wording and worn versus slipping feed rollers.
 
 ```text
 Same four synthetic questions
@@ -119,6 +119,12 @@ Expected receipt and broken-tray revision · before → after
 Set                                Hit@1       Correct evidence  Correct abstentions
 Thirteen earlier sets combined     52/52→52/52 52/52 → 52/52     50/50 → 50/50
 Readiness and paper set             4/4 → 4/4   3/4 → 4/4         3/4 → 4/4
+Fresh eight questions               4/4 → 4/4   2/4 → 3/4         2/4 → 3/4
+
+Usual wait and worn-feed-roller revision · before → after
+Set                                Hit@1       Correct evidence  Correct abstentions
+Fourteen earlier sets combined     56/56→56/56 56/56 → 56/56     54/54 → 54/54
+Receipt and paper-tray set          4/4 → 4/4   3/4 → 4/4         3/4 → 4/4
 Fresh eight questions               4/4 → 4/4   2/4 → 3/4         2/4 → 3/4
 ```
 
