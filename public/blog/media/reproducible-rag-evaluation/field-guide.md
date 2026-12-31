@@ -11,7 +11,7 @@ Lab Notes · DocNexa
 
 ## Exercise
 
-Run the Python companion to reproduce all eleven sets. Compare the evidence decisions for working versus business days and jammed versus out-of-ink printers.
+Run the Python companion to reproduce all twelve sets. Compare evidence decisions for turnaround wording and for printers that are out of ink versus disconnected.
 
 ```text
 Same four synthetic questions
@@ -96,6 +96,12 @@ Set                         Hit@1       Correct evidence  Correct abstentions
 Nine earlier sets combined  36/36→36/36 36/36 → 36/36     34/34 → 34/34
 Ticketing portal set         4/4 → 4/4   3/4 → 4/4         3/4 → 4/4
 Fresh eight questions        4/4 → 4/4   2/4 → 3/4         2/4 → 3/4
+
+Business-day and printer-ink revision · before → after
+Set                          Hit@1       Correct evidence  Correct abstentions
+Ten earlier sets combined    40/40→40/40 40/40 → 40/40     38/38 → 38/38
+Working-day and printer set   4/4 → 4/4   3/4 → 4/4         3/4 → 4/4
+Fresh eight questions         4/4 → 4/4   2/4 → 3/4         2/4 → 3/4
 ```
 
 ## Review checklist
