@@ -11,7 +11,7 @@ Lab Notes · DocNexa
 
 ## Exercise
 
-Run the Python companion to compare all eight sets. Inspect ranking and the evidence decision separately on the permission and help-desk questions.
+Run the Python companion to reproduce all nine sets. Compare the answer and abstention decisions for a closed help desk and an offline ticketing portal.
 
 ```text
 Same four synthetic questions
@@ -78,6 +78,12 @@ Third eight questions      4/4 → 4/4   4/4 → 4/4         4/4 → 4/4
 Clearance and weekend set  4/4 → 4/4   4/4 → 4/4         4/4 → 4/4
 Granted-clearance set      4/4 → 4/4   3/4 → 4/4         3/4 → 4/4
 Fresh eight questions      4/4 → 4/4   2/4 → 3/4         2/4 → 3/4
+
+Permission and help-desk revision · before → after
+Set                              Hit@1       Correct evidence  Correct abstentions
+Seven earlier sets, combined    28/28→28/28 28/28 → 28/28     26/26 → 26/26
+Authorization and shutdown       4/4 → 4/4   3/4 → 4/4         3/4 → 4/4
+Fresh eight questions            4/4 → 4/4   3/4 → 4/4         2/4 → 3/4
 ```
 
 ## Review checklist

@@ -249,6 +249,31 @@ def shutdown_evidence(question, ranked):
     return holiday_evidence(normalize_authorization(question), ranked)
 
 
+WHOSE_PERMISSION = re.compile(r"\bwhose permission\b", re.I)
+HELP_DESK_CLOSURE = re.compile(
+    r"\b(?:help[\s-]*desk\s+(?:(?:is|was|will be|has been)\s+)?"
+    r"(?:closed|shut down|shutdowns?|closures?)"
+    r"|closures? of (?:the )?help[\s-]*desk)\b",
+    re.I,
+)
+
+
+def normalize_permission(question):
+    if "travel" in shutdown_concepts(question):
+        return WHOSE_PERMISSION.sub("who must approve", question)
+    return question
+
+
+def permission_concepts(text):
+    return shutdown_concepts(normalize_permission(text))
+
+
+def permission_evidence(question, ranked):
+    if {"badge", "replacement"} <= shutdown_concepts(question) and HELP_DESK_CLOSURE.search(question):
+        return None
+    return shutdown_evidence(normalize_permission(question), ranked)
+
+
 METHODS = {
     "baseline": (tokens, lambda question, ranked: ranked[0]),
     "previous": (concepts, supported_passage),
@@ -258,6 +283,7 @@ METHODS = {
     "clearance": (clearance_concepts, clearance_evidence),
     "holiday": (holiday_concepts, holiday_evidence),
     "shutdown": (shutdown_concepts, shutdown_evidence),
+    "permission": (permission_concepts, permission_evidence),
 }
 
 
@@ -352,6 +378,19 @@ SHUTDOWN_FRESH = (
 )
 
 
+# Fresh questions evaluated with the permission and help-desk rules frozen.
+PERMISSION_FRESH = (
+    ("Whose permission is required before business travel?", "p1"),
+    ("Who needs to give permission for a work trip?", "p1"),
+    ("How long does replacing a misplaced badge usually take?", "p3"),
+    ("How many years should we archive signed supplier invoices?", "p2"),
+    ("How long does replacing a badge take after the helpdesk has been shut down?", None),
+    ("How long does replacing a badge take when the ticketing portal is offline?", None),
+    ("Whose permission is needed for a work trip when the manager is away?", None),
+    ("Whose permission do I need to delete signed invoices?", None),
+)
+
+
 if __name__ == "__main__":
     for name, questions in (
         ("Original fixture", QUESTIONS),
@@ -361,7 +400,8 @@ if __name__ == "__main__":
         ("Third eight-question set", LATEST_FRESH),
         ("Clearance and weekend set", CLEARANCE_FRESH),
         ("Granted-clearance and holiday set", HOLIDAY_FRESH),
-        ("Fresh authorization and office-shutdown set", SHUTDOWN_FRESH),
+        ("Authorization and office-shutdown set", SHUTDOWN_FRESH),
+        ("Fresh permission and help-desk set", PERMISSION_FRESH),
     ):
         print(f"\n=== {name} ===")
         report("Raw token-overlap baseline", "baseline", questions)
@@ -370,11 +410,12 @@ if __name__ == "__main__":
         report("Sign-off and availability revision", "current", questions)
         report("Green-light, badge, and rejection revision", "latest", questions)
         report("Clearance and weekend revision", "clearance", questions)
-        before = report("Before: granted-clearance and holiday checks", "holiday", questions)
-        after = report("After: authorization and office-shutdown checks", "shutdown", questions)
-        if questions in (QUESTIONS, HOLDOUT, FRESH, NEW_FRESH, LATEST_FRESH, CLEARANCE_FRESH):
+        report("Granted-clearance and holiday revision", "holiday", questions)
+        before = report("Before: authorization and office-shutdown checks", "shutdown", questions)
+        after = report("After: permission and help-desk closure checks", "permission", questions)
+        if questions in (QUESTIONS, HOLDOUT, FRESH, NEW_FRESH, LATEST_FRESH, CLEARANCE_FRESH, HOLIDAY_FRESH):
             assert after == before
-        if questions == HOLIDAY_FRESH:
+        if questions == SHUTDOWN_FRESH:
             assert [selected for _, selected in after] == [
                 expected for _, expected in questions
             ]
