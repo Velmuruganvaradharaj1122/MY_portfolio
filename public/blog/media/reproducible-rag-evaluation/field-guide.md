@@ -11,7 +11,7 @@ Lab Notes · DocNexa
 
 ## Exercise
 
-Run the Python companion to reproduce all fourteen sets. Compare the evidence decisions for readiness and expected receipt, and for printers that are out of paper versus those with a broken tray.
+Run the Python companion to reproduce all fifteen sets. Inspect the evidence decisions for usual-wait phrasing and questions about broken trays versus worn feed rollers.
 
 ```text
 Same four synthetic questions
@@ -114,6 +114,12 @@ Set                               Hit@1       Correct evidence  Correct abstenti
 Twelve earlier sets combined      48/48→48/48 48/48 → 48/48     46/46 → 46/46
 Turnaround and disconnected set    4/4 → 4/4   3/4 → 4/4         3/4 → 4/4
 Fresh eight questions              4/4 → 4/4   2/4 → 3/4         2/4 → 3/4
+
+Expected receipt and broken-tray revision · before → after
+Set                                Hit@1       Correct evidence  Correct abstentions
+Thirteen earlier sets combined     52/52→52/52 52/52 → 52/52     50/50 → 50/50
+Readiness and paper set             4/4 → 4/4   3/4 → 4/4         3/4 → 4/4
+Fresh eight questions               4/4 → 4/4   2/4 → 3/4         2/4 → 3/4
 ```
 
 ## Review checklist
