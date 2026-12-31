@@ -274,6 +274,20 @@ def permission_evidence(question, ranked):
     return shutdown_evidence(normalize_permission(question), ranked)
 
 
+TICKETING_PORTAL_OUTAGE = re.compile(
+    r"\bticket(?:ing)?[\s-]+portal\s+(?:(?:is|was|will be|has been)\s+)?"
+    r"(?:offline|down|unavailable|outages?|out of service)\b"
+    r"|\b(?:an?\s+)?outage (?:in|on|of) (?:the )?ticket(?:ing)?[\s-]+portal\b",
+    re.I,
+)
+
+
+def portal_evidence(question, ranked):
+    if {"badge", "replacement"} <= permission_concepts(question) and TICKETING_PORTAL_OUTAGE.search(question):
+        return None
+    return permission_evidence(question, ranked)
+
+
 METHODS = {
     "baseline": (tokens, lambda question, ranked: ranked[0]),
     "previous": (concepts, supported_passage),
@@ -284,6 +298,7 @@ METHODS = {
     "holiday": (holiday_concepts, holiday_evidence),
     "shutdown": (shutdown_concepts, shutdown_evidence),
     "permission": (permission_concepts, permission_evidence),
+    "portal": (permission_concepts, portal_evidence),
 }
 
 
@@ -391,6 +406,19 @@ PERMISSION_FRESH = (
 )
 
 
+# Fresh questions evaluated with the badge portal-outage rule frozen.
+PORTAL_FRESH = (
+    ("How long does replacing a stolen badge take?", "p3"),
+    ("How many working days does it take to replace a badge?", "p3"),
+    ("Who signs off on an employee's work trip?", "p1"),
+    ("What is the retention period for signed supplier invoices?", "p2"),
+    ("How long does badge replacement take while the ticket portal is down?", None),
+    ("How long does replacing a badge take when the badge printer is jammed?", None),
+    ("How long does replacing a badge take during a statutory holiday?", None),
+    ("How long should unsigned supplier invoices be kept?", None),
+)
+
+
 if __name__ == "__main__":
     for name, questions in (
         ("Original fixture", QUESTIONS),
@@ -401,7 +429,8 @@ if __name__ == "__main__":
         ("Clearance and weekend set", CLEARANCE_FRESH),
         ("Granted-clearance and holiday set", HOLIDAY_FRESH),
         ("Authorization and office-shutdown set", SHUTDOWN_FRESH),
-        ("Fresh permission and help-desk set", PERMISSION_FRESH),
+        ("Permission and help-desk set", PERMISSION_FRESH),
+        ("Fresh ticketing portal set", PORTAL_FRESH),
     ):
         print(f"\n=== {name} ===")
         report("Raw token-overlap baseline", "baseline", questions)
@@ -411,11 +440,12 @@ if __name__ == "__main__":
         report("Green-light, badge, and rejection revision", "latest", questions)
         report("Clearance and weekend revision", "clearance", questions)
         report("Granted-clearance and holiday revision", "holiday", questions)
-        before = report("Before: authorization and office-shutdown checks", "shutdown", questions)
-        after = report("After: permission and help-desk closure checks", "permission", questions)
-        if questions in (QUESTIONS, HOLDOUT, FRESH, NEW_FRESH, LATEST_FRESH, CLEARANCE_FRESH, HOLIDAY_FRESH):
+        report("Authorization and office-shutdown revision", "shutdown", questions)
+        before = report("Before: permission and help-desk closure checks", "permission", questions)
+        after = report("After: ticketing portal outage check", "portal", questions)
+        if questions in (QUESTIONS, HOLDOUT, FRESH, NEW_FRESH, LATEST_FRESH, CLEARANCE_FRESH, HOLIDAY_FRESH, SHUTDOWN_FRESH):
             assert after == before
-        if questions == SHUTDOWN_FRESH:
+        if questions == PERMISSION_FRESH:
             assert [selected for _, selected in after] == [
                 expected for _, expected in questions
             ]

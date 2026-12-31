@@ -11,7 +11,7 @@ Lab Notes · DocNexa
 
 ## Exercise
 
-Run the Python companion to reproduce all nine sets. Compare the answer and abstention decisions for a closed help desk and an offline ticketing portal.
+Run the Python companion to repeat all ten sets. Compare ranking and returned evidence for the working-day, portal outage, and printer scenarios.
 
 ```text
 Same four synthetic questions
@@ -84,6 +84,12 @@ Set                              Hit@1       Correct evidence  Correct abstentio
 Seven earlier sets, combined    28/28→28/28 28/28 → 28/28     26/26 → 26/26
 Authorization and shutdown       4/4 → 4/4   3/4 → 4/4         3/4 → 4/4
 Fresh eight questions            4/4 → 4/4   3/4 → 4/4         2/4 → 3/4
+
+Ticketing portal revision · before → after
+Set                         Hit@1       Correct evidence  Correct abstentions
+Eight earlier sets combined 32/32→32/32 32/32 → 32/32     30/30 → 30/30
+Permission and help desk     4/4 → 4/4   4/4 → 4/4         3/4 → 4/4
+Fresh eight questions        4/4 → 4/4   3/4 → 3/4         2/4 → 3/4
 ```
 
 ## Review checklist
